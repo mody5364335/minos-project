@@ -26,9 +26,9 @@ const I18N = {
     orderH: "اطلب من مينوز",
     orderBtn: "اطلب على واتساب",
     footNote: "حلويات وقهوة مختصة — فاقوس",
-    askPrice: "السعر عند الطلب في المحل",
+    askPrice: "السعر عند الطلب",
     cart:"السلة", searchPh:"ابحث في المنيو...", noResults:"مفيش نتائج، جرب اسم تاني.", all:"الكل",
-    addToCart:"أضف للسلة", added:"اتضاف للسلة ✓", yourCart:"سلتك", cartCount:"{n} صنف في سلتك",
+    addToCart:"أضف للسلة", added:"اتضاف للسلة", yourCart:"سلتك", cartCount:"{n} صنف في سلتك",
     clearCart:"تفريغ السلة ×", remove:"حذف", itemsTotal:"إجمالي الأصناف", priceTbc:"السعر هيتأكد على واتساب",
     viewCart:"شوف سلتك", orderDetails:"تفاصيل الطلب", delivery:"ديلفري", dineIn:"صالة", unavailableNow:" (غير متاح حالياً)",
     name:"الاسم", address:"العنوان", phoneLbl:"رقم الهاتف للتواصل", notes:"ملاحظات الطلب",
@@ -63,9 +63,9 @@ const I18N = {
     orderH: "Order from Mino's",
     orderBtn: "Order on WhatsApp",
     footNote: "Desserts & speciality coffee — Faqus",
-    askPrice: "Price on request in store",
+    askPrice: "Price on request",
     cart:"Cart", searchPh:"Search the menu...", noResults:"No results. Try another name.", all:"All",
-    addToCart:"Add to cart", added:"Added to cart ✓", yourCart:"Your cart", cartCount:"{n} items in your cart",
+    addToCart:"Add to cart", added:"Added to cart", yourCart:"Your cart", cartCount:"{n} items in your cart",
     clearCart:"Clear cart ×", remove:"Remove", itemsTotal:"Items total", priceTbc:"Price confirmed on WhatsApp",
     viewCart:"View your cart", orderDetails:"Order details", delivery:"Delivery", dineIn:"Dine-in", unavailableNow:" (not available right now)",
     name:"Name", address:"Address", phoneLbl:"Contact phone", notes:"Order notes",
@@ -162,7 +162,7 @@ function renderMenu(){
     items.forEach(item => {
       const li = document.createElement("li");
       li.className = "mcard";
-      const media = item.img ? `<img src="${esc(item.img)}" alt="${esc(item.imgAlt || "")}" loading="lazy">` : `<div class="ph">✦</div>`;
+      const media = item.img ? `<img src="${esc(item.img)}" alt="${esc(item.imgAlt || "")}" loading="lazy">` : `<div class="ph"></div>`;
       const price = item.price != null ? `<strong class="price">${fmt(item.price)}</strong>` : `<span class="price-note">${t("ph")}</span>`;
       li.innerHTML = `<button type="button" class="mcard-photo" data-d="${esc(item.id)}" aria-label="${esc(t("details"))}: ${esc(nm(item))}">${media}</button>
         <div class="mcard-body"><h4>${esc(nm(item))}</h4>

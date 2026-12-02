@@ -35,10 +35,8 @@ admin panel, no offers).
   dishes on Mino's page — they are NOT Mino's own photos. The gallery
   says so on the site. Replace with the shop's real photos when available.
   `assets/swiss-roll.jpg` (added 2026-11-28) is a stock slice photo from tastyteresa.com — https://tastyteresa.com/fluffy-chinese-swiss-roll-recipe/ — used only as the Swiss Roll menu thumbnail until a real photo arrives.
-- **Prices:** none were ever published by Mino's. Every item shows
-  "السعر عند الطلب / Price on request". Add `price` (EGP) per item in
-  `menu.js` (TODO comments are in the file) once the owner sends the menu.
-- **Hours:** not published anywhere. The site says hours are unpublished
+- **Prices:** none were ever published by Mino's. Prices in `menu.js` are PLACEHOLDERS chosen for the demo (not Mino's real prices). Replace each `price` (EGP) when the owner sends the menu.
+- **Hours:** not published anywhere. 
   and to call first. Do not guess them.
 - **No email, no other social accounts, no offers** — none were found;
   none were invented.

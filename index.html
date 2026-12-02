@@ -51,6 +51,7 @@
       <a href="#visit" data-i18n="navVisit">زورونا</a>
     </nav>
     <button class="lang-btn" id="lang-btn" type="button">EN</button>
+    <button class="cart-btn" id="cart-btn" type="button" aria-label="السلة"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.5l2.2 10.2a1 1 0 0 0 1 .8h8.6a1 1 0 0 0 1-.8L20 7H6.2"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg><span data-i18n="cart">السلة</span><b id="cart-badge" hidden>0</b></button>
     <a class="wa-mini wa-link" href="https://wa.me/201007155000?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20Mino%27s%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B7%D9%84%D8%A8%20%D9%85%D9%86%20%D8%A7%D9%84%D9%85%D9%86%D9%8A%D9%88" target="_blank" rel="noopener"><span data-i18n="orderWa">اطلب واتساب</span> ✦</a>
   </div>
 </header>
@@ -80,14 +81,13 @@
         <h2 data-i18n="menuTitle">المنيو</h2>
         <div class="rule"></div>
       </div>
-      <div class="menu-chips reveal">
-        <a href="#g-croissants">كرواسون ومعجنات</a>
-        <a href="#g-cakes">كيك وحلويات</a>
-        <a href="#g-coffee">قهوة مختصة</a>
-        <a href="#g-iced">مشروبات مثلجة ووافل</a>
+      <div class="menu-tools reveal">
+        <input id="menu-search" type="search" data-i18n-ph="searchPh" placeholder="ابحث في المنيو..." aria-label="بحث">
+        <div class="menu-tabs" id="menu-tabs" role="tablist"></div>
       </div>
       <div class="menu-note reveal" data-i18n="askPrice">السعر عند الطلب في المحل</div>
       <div id="menu-groups"></div>
+      <p class="no-results" id="no-results" hidden data-i18n="noResults">مفيش نتائج، جرب اسم تاني.</p>
     </div>
   </section>
 
@@ -152,6 +152,11 @@
     </div>
   </div>
 </footer>
+
+<button class="floating" id="floating" type="button" hidden></button>
+<div class="toast" id="toast" role="status" hidden></div>
+<dialog id="item-dlg"></dialog>
+<dialog id="cart-dlg"></dialog>
 
 <script src="menu.js"></script>
 <script src="app.js"></script>

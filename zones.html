@@ -596,18 +596,27 @@ function gridRing(bldPolys, segs, opts) {
   const rings = traceRings(m, W, H);
   if (!rings.length) return null;
   rings.sort((a, b) => Math.abs(ringArea(b)) - Math.abs(ringArea(a)));
-  let out = rings[0].map(q => [minLat + q[1] * cellLat, minLng + q[0] * cellLng]);
-  out = rdpMeters(out, opts.eps == null ? 4 : opts.eps);
-  return out.length >= 3 ? out : null;
+  const toLatLng = r => r.map(q => [minLat + q[1] * cellLat, minLng + q[0] * cellLng]);
+  const outer = toLatLng(rings[0]);
+  let hole = false;
+  for (let i = 1; i < rings.length; i++) {
+    const inner = toLatLng(rings[i]);
+    if (pointInRing(inner[0][0], inner[0][1], outer)) { hole = true; break; }
+  }
+  let out = rdpMeters(outer, opts.eps == null ? 4 : opts.eps);
+  if (out.length < 3) return null;
+  return { ring: out, hole: hole };
 }
 function clipRingToZones(ring) {
-  if (!shop().zones.length) return ring;
+  if (!shop().zones.length) return { ring: ring };
   const avoid = shop().zones.map(z => z.points);
   let hit = false;
   for (let i = 0; i < avoid.length; i++) if (ringOverlaps(ring, avoid[i])) { hit = true; break; }
-  if (!hit) return ring;
-  const out = gridRing([], [], { extra: [ring], avoid: avoid, close: 0, cell: 4, eps: 3 });
-  return out || ring;
+  if (!hit) return { ring: ring };
+  const res = gridRing([], [], { extra: [ring], avoid: avoid, close: 0, cell: 4, eps: 3 });
+  if (!res) return { ring: ring };
+  if (res.hole) return { hole: true };
+  return { ring: res.ring };
 }
 
 
@@ -762,8 +771,10 @@ function makeZoneFromPicks() {
   if (!pickBuildings.length) { toast('كل بيوت التحديد داخل مناطق محفوظة'); return; }
   const segs = [];
   picks.forEach(p => p.segs.forEach(s => segs.push(s)));
-  const ring = gridRing(pickBuildings, segs, { avoid: shop().zones.map(z => z.points), close: 2, eps: 4 });
-  if (!ring) { toast('تعذر تكوين منطقة من هذا التحديد'); return; }
+  const res = gridRing(pickBuildings, segs, { avoid: shop().zones.map(z => z.points), close: 2, eps: 4 });
+  if (!res) { toast('تعذر تكوين منطقة من هذا التحديد'); return; }
+  if (res.hole) { toast('التحديد بيلف حوالين منطقة محفوظة، افصله عنها'); return; }
+  const ring = res.ring;
   clearPicks();
   draft = ring;
   draftShape = 'poly';
@@ -890,7 +901,9 @@ function renderCtx() {
     el.style.display = 'block';
     $('drawDoneBtn').onclick = () => {
       if (draft.length < 3) { toast('تحتاج ٣ نقاط على الأقل'); return; }
-      draft = clipRingToZones(draft);
+      const clipped = clipRingToZones(draft);
+      if (clipped.hole) { toast('الرسم بيلف حوالين منطقة محفوظة، ارسم بعيد عنها'); return; }
+      draft = clipped.ring;
       redrawDraft();
       setMode(null);
       ctxMode = 'fee';

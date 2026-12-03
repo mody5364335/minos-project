@@ -139,14 +139,31 @@ doneBtn.onclick = () => {
 $('feeSave').onclick = () => {
   const fee = parseInt(feeInput.value, 10);
   if (isNaN(fee) || fee < 0) { toast('اكتب سعر صحيح', false); return; }
-  const color = COLORS[zones.length % COLORS.length];
-  const layer = L.polygon(draft, { color, weight: 3, fillColor: color, fillOpacity: 0.25 }).addTo(map);
-  zones.push({ fee, latlngs: draft.slice(), layer, color });
+  addZone(fee, draft.slice());
   clearDraft();
   feeBox.style.display = 'none';
   renderZones();
   toast('اتحفظت المنطقة ✅');
 };
+
+function addZone(fee, latlngs) {
+  const color = COLORS[zones.length % COLORS.length];
+  const layer = L.polygon(latlngs, { color, weight: 3, fillColor: color, fillOpacity: 0.25 }).addTo(map);
+  zones.push({ fee, latlngs, layer, color });
+  persist();
+}
+
+function persist() {
+  try { localStorage.setItem('minosZones', JSON.stringify(zones.map(z => ({ fee: z.fee, points: z.latlngs })))); } catch (e) {}
+}
+
+(function restore() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('minosZones') || '[]');
+    saved.forEach(z => { if (z.points && z.points.length >= 3) addZone(z.fee, z.points); });
+    if (zones.length) renderZones();
+  } catch (e) {}
+})();
 
 function renderZones() {
   const el = $('zones');
@@ -162,12 +179,13 @@ function renderZones() {
     const i = +b.dataset.e;
     const v = prompt(`سعر التوصيل لمنطقة ${i + 1}:`, zones[i].fee);
     const fee = parseInt(v, 10);
-    if (!isNaN(fee) && fee >= 0) { zones[i].fee = fee; renderZones(); }
+    if (!isNaN(fee) && fee >= 0) { zones[i].fee = fee; persist(); renderZones(); }
   });
   el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => {
     const i = +b.dataset.d;
     map.removeLayer(zones[i].layer);
     zones.splice(i, 1);
+    persist();
     renderZones();
   });
 }

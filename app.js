@@ -6,10 +6,10 @@
 const I18N = {
   ar: {
     navMenu: "المنيو", navGallery: "المعرض", navVisit: "زورونا",
-    orderWa: "اطلب واتساب",
+    orderWa: "كلمنا واتساب",
     heroTitle: "كل تفصيلة صغيرة <em>بتفرق</em>",
     heroQuoteEn: "“Every little detail makes a difference…”",
-    heroMenu: "شوف المنيو", heroOrder: "اطلب على واتساب",
+    heroMenu: "شوف المنيو", heroOrder: "كلمنا على واتساب",
     heroMeta: "شارع كفر العدوي، فاقوس &nbsp;•&nbsp; 01007155000",
     menuEyebrow: "المنيو",
     menuTitle: "المنيو",
@@ -23,8 +23,8 @@ const I18N = {
     address: "شارع كفر العدوي، فاقوس",
     phone: "01007155000",
     fb: "صفحة مينوز على فيسبوك",
-    orderH: "اطلب من مينوز",
-    orderBtn: "اطلب على واتساب",
+    orderH: "تواصل مع مينوز",
+    orderBtn: "كلمنا على واتساب",
     footNote: "حلويات وقهوة مختصة — فاقوس",
     askPrice: "السعر عند الطلب",
     cart:"السلة", searchPh:"ابحث في المنيو...", noResults:"مفيش نتائج، جرب اسم تاني.", all:"الكل",
@@ -39,14 +39,22 @@ const I18N = {
     waReady:"رسالتك جاهزة في واتساب. اضغط إرسال هناك لتأكيد الطلب.",
     waBlocked:"المتصفح منع فتح واتساب. السلة اتفضت؛ اسمح بالنوافذ المنبثقة قبل طلب جديد.",
     delivNote:"الأسعار بدون رسوم التوصيل.", table:"ترابيزة", details:"التفاصيل", add:"إضافة", ph:"السعر عند الطلب",
-    waTitle:"طلب جديد من مينوز"
+    waTitle:"طلب جديد من مينوز",
+    searchAria:"بحث", hours:"المواعيد", zones:"مناطق التوصيل", mapLink:"الموقع على الخريطة", mapOpen:"افتح الخريطة",
+    deliveryFee:"رسوم التوصيل", grandTotal:"الإجمالي بعد التوصيل", minOrderMsg:"أقل قيمة للطلب {n} للتوصيل. ضيف أصناف أكتر.", minOrderNote:"أقل طلب للتوصيل: {n}",
+    deliveryOnly:"التوصيل فقط حالياً", size:"الحجم",
+    confirmRemove:"تشيل الصنف ده من السلة؟", confirmClear:"تفضّي السلة بالكامل؟",
+    sentTitle:"فتحنا واتساب؟", sentText:"طلبك لسه مش مؤكد لحد ما تضغط إرسال في واتساب. السلة محفوظة ومتفضتش.",
+    sentYes:"أرسلت الطلب، فضّي السلة", sentAgain:"افتح واتساب تاني", sentBack:"ارجع للسلة",
+    waNoteNew:"هنفتح واتساب برسالة جاهزة. لازم تضغط إرسال هناك. السلة بتفضل محفوظة لحد ما تأكد إنك بعت.",
+    footAddr:"شارع كفر العدوي، فاقوس &nbsp;•&nbsp; <a href=\"tel:+201007155000\">01007155000</a>"
   },
   en: {
     navMenu: "Menu", navGallery: "Gallery", navVisit: "Visit Us",
-    orderWa: "Order on WhatsApp",
+    orderWa: "Chat on WhatsApp",
     heroTitle: "Every little detail <em>makes a difference</em>",
     heroQuoteEn: "“Every little detail makes a difference…”",
-    heroMenu: "View the menu", heroOrder: "Order on WhatsApp",
+    heroMenu: "View the menu", heroOrder: "Chat on WhatsApp",
     heroMeta: "Kafr El Adawy St, Faqus &nbsp;•&nbsp; 01007155000",
     menuEyebrow: "Menu",
     menuTitle: "Menu",
@@ -60,12 +68,12 @@ const I18N = {
     address: "Kafr El Adawy St, Faqus",
     phone: "01007155000",
     fb: "Mino's on Facebook",
-    orderH: "Order from Mino's",
-    orderBtn: "Order on WhatsApp",
+    orderH: "Contact Mino's",
+    orderBtn: "Chat on WhatsApp",
     footNote: "Desserts & speciality coffee — Faqus",
     askPrice: "Price on request",
     cart:"Cart", searchPh:"Search the menu...", noResults:"No results. Try another name.", all:"All",
-    addToCart:"Add to cart", added:"Added to cart", yourCart:"Your cart", cartCount:"{n} items in your cart",
+    addToCart:"Add to cart", added:"Added to cart", yourCart:"Your cart", cartCount:"{n} item(s) in your cart",
     clearCart:"Clear cart ×", remove:"Remove", itemsTotal:"Items total", priceTbc:"Price confirmed on WhatsApp",
     viewCart:"View your cart", orderDetails:"Order details", delivery:"Delivery", dineIn:"Dine-in", unavailableNow:" (not available right now)",
     name:"Name", address:"Address", phoneLbl:"Contact phone", notes:"Order notes",
@@ -76,7 +84,15 @@ const I18N = {
     waReady:"Your message is ready in WhatsApp. Tap send there to confirm the order.",
     waBlocked:"The browser blocked WhatsApp. The cart was emptied; allow pop-ups before a new order.",
     delivNote:"Prices do not include delivery fees.", table:"Table", details:"Details", add:"Add", ph:"Price on request",
-    waTitle:"New order from Mino's"
+    waTitle:"New order from Mino's",
+    searchAria:"Search", hours:"Hours", zones:"Delivery areas", mapLink:"Location", mapOpen:"Open in Maps",
+    deliveryFee:"Delivery fee", grandTotal:"Total with delivery", minOrderMsg:"Minimum delivery order is {n}. Add more items.", minOrderNote:"Minimum delivery order: {n}",
+    deliveryOnly:"Delivery only for now", size:"Size",
+    confirmRemove:"Remove this item from your cart?", confirmClear:"Empty your whole cart?",
+    sentTitle:"Did WhatsApp open?", sentText:"Your order is not confirmed until you tap send in WhatsApp. Your cart is saved and was not emptied.",
+    sentYes:"I sent it, empty the cart", sentAgain:"Open WhatsApp again", sentBack:"Back to cart",
+    waNoteNew:"We'll open WhatsApp with a ready message. You must tap send there. Your cart stays saved until you confirm you sent it.",
+    footAddr:"Kafr El Adawy St, Faqus &nbsp;•&nbsp; <a href=\"tel:+201007155000\">01007155000</a>"
   }
 };
 
@@ -92,6 +108,8 @@ function t(key){ return I18N[lang][key]; }
 const $ = (id) => document.getElementById(id);
 const esc = (x) => String(x == null ? "" : x).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 const fmt = (n) => lang === "ar" ? Number(n).toLocaleString("ar-EG") + " ج.م" : Number(n).toLocaleString("en-US") + " EGP";
+const INFO = window.MINO_INFO || {};
+const feeNow = () => TABLE ? 0 : (INFO.deliveryFee || 0);
 const nm = (i) => lang === "ar" ? i.nameAr : i.nameEn;
 const ALL = [];
 window.MINO_MENU.forEach(g => g.items.forEach(i => ALL.push(Object.assign({ group: g.id }, i))));
@@ -113,7 +131,10 @@ const cartLines = () => cart.map(l => ({ ...l, item: byId(l.id) }));
 const cartQty = () => cart.reduce((a, l) => a + l.qty, 0);
 const allPriced = () => cartLines().every(l => l.item.price != null);
 const cartTotal = () => cartLines().reduce((a, l) => a + (l.item.price || 0) * l.qty, 0);
+const CUST_KEY = "minos-customer-v1";
 let customer = { type: TABLE ? "dineIn" : "delivery", name: "", address: "", phone: "", notes: "" };
+try { const c = JSON.parse(localStorage.getItem(CUST_KEY)) || {}; ["name", "address", "phone"].forEach(k => { if (typeof c[k] === "string") customer[k] = c[k]; }); } catch (e) {}
+const saveCust = () => { try { localStorage.setItem(CUST_KEY, JSON.stringify({ name: customer.name, address: customer.address, phone: customer.phone })); } catch (e) {} };
 let activeGroup = "all", query = "", toastTimer = null;
 
 function toast(msg){
@@ -126,6 +147,8 @@ function addToCart(id){
   saveCart(); refreshCartUI(); toast(t("added"));
 }
 function changeQty(id, d){
+  const cur = cart.find(l => l.id === id);
+  if (cur && cur.qty + d <= 0 && !confirm(t("confirmRemove"))) return;
   cart = cart.map(l => l.id === id ? { ...l, qty: Math.min(99, l.qty + d) } : l).filter(l => l.qty > 0);
   saveCart(); refreshCartUI(); if ($("cart-dlg").open) renderCart();
 }
@@ -136,6 +159,9 @@ function refreshCartUI(){
   f.hidden = n === 0 || $("cart-dlg").open;
   if (n) f.innerHTML = `<span>${t("viewCart")} <b>${n}</b></span><strong>${allPriced() ? fmt(cartTotal()) : t("priceTbc")} ${lang === "ar" ? "←" : "→"}</strong>`;
 }
+
+const descOf = (i) => lang === "ar" ? i.descAr : i.descEn;
+const sizeOf = (i) => lang === "ar" ? i.sizeAr : i.sizeEn;
 
 /* ---------- menu ---------- */
 function renderTabs(){
@@ -165,7 +191,7 @@ function renderMenu(){
       const media = item.img ? `<img src="${esc(item.img)}" alt="${esc(item.imgAlt || "")}" loading="lazy">` : `<div class="ph"></div>`;
       const price = item.price != null ? `<strong class="price">${fmt(item.price)}</strong>` : `<span class="price-note">${t("ph")}</span>`;
       li.innerHTML = `<button type="button" class="mcard-photo" data-d="${esc(item.id)}" aria-label="${esc(t("details"))}: ${esc(nm(item))}">${media}</button>
-        <div class="mcard-body"><h4>${esc(nm(item))}</h4>
+        <div class="mcard-body"><h4>${esc(nm(item))}</h4>${descOf(item) ? `<p class="mdesc">${esc(descOf(item))}</p>` : ""}
         <div class="mcard-bottom">${price}<button type="button" class="add" data-a="${esc(item.id)}" aria-label="${esc(t("add"))} ${esc(nm(item))}">+</button></div>
         <button type="button" class="detail-link" data-d="${esc(item.id)}">${t("details")}</button></div>`;
       ul.appendChild(li);
@@ -190,6 +216,8 @@ function dlgShell(dlg, title, inner){
 function openItem(id){
   const i = byId(id), d = $("item-dlg");
   dlgShell(d, esc(nm(i)), `${i.img ? `<img class="detail-photo" src="${esc(i.img)}" alt="${esc(i.imgAlt || "")}">` : ""}
+    ${descOf(i) ? `<p class="dlg-desc">${esc(descOf(i))}</p>` : ""}
+    ${sizeOf(i) ? `<p class="muted">${t("size")}: ${esc(sizeOf(i))}</p>` : ""}
     <p class="muted dlg-price">${i.price != null ? fmt(i.price) : t("askPrice")}</p>
     <button type="button" class="primary full" id="dlg-add">${t("addToCart")}</button>`);
   d.querySelector("#dlg-add").addEventListener("click", () => { addToCart(id); d.close(); });
@@ -212,25 +240,27 @@ function renderCart(){
         <div class="qty"><button type="button" data-q="${esc(l.id)}" data-d="-1" aria-label="-">−</button><span>${l.qty}</span><button type="button" data-q="${esc(l.id)}" data-d="1" aria-label="+">+</button></div></div>
         <div>${l.item.price != null ? `<strong>${fmt(l.item.price * l.qty)}</strong>` : ""}<button type="button" class="danger" data-r="${esc(l.id)}">${t("remove")}</button></div></div>`).join("")}</div>
     <div class="total"><span>${t("itemsTotal")}</span><b>${priced ? fmt(cartTotal()) : t("priceTbc")}</b></div>
-    <p class="notice">${t("delivNote")}</p>
+    ${TABLE ? "" : `<div class="total sub"><span>${t("deliveryFee")}</span><b>${fmt(feeNow())}</b></div>
+    <div class="total grand"><span>${t("grandTotal")}</span><b>${priced ? fmt(cartTotal() + feeNow()) : t("priceTbc")}</b></div>
+    ${INFO.minOrder ? `<p class="notice${priced && cartTotal() < INFO.minOrder ? " warn" : ""}">${t("minOrderNote").replace("{n}", fmt(INFO.minOrder))}</p>` : ""}`}
     <form id="co"><h3>${t("orderDetails")}</h3>
       <div class="order-types">
-        <label><input type="radio" name="type" value="delivery" ${TABLE ? "disabled" : ""} ${customer.type === "delivery" ? "checked" : ""}> ${t("delivery")}</label>
-        <label class="${TABLE ? "" : "disabled"}"><input type="radio" name="type" value="dineIn" ${TABLE ? "checked" : "disabled"}> ${t("dineIn")}${TABLE ? "" : t("unavailableNow")}</label>
+        ${TABLE ? "" : `<label><input type="radio" name="type" value="delivery" checked> ${t("delivery")}</label>`}
+        ${TABLE ? `<label><input type="radio" name="type" value="dineIn" checked> ${t("dineIn")}</label>` : `<span class="muted">${t("deliveryOnly")}</span>`}
       </div>
       ${TABLE ? `<p class="notice"><b>${t("table")} ${esc(TABLE)}</b></p>` : ""}
       <label class="field">${t("name")} *<input name="name" type="text" required maxlength="100"></label>
       ${TABLE ? "" : `<label class="field">${t("address")} *<input name="address" type="text" required maxlength="500"></label>`}
       <label class="field">${t("phoneLbl")} *<input name="phone" type="tel" required maxlength="100"></label>
       <label class="field">${t("notes")}<textarea name="notes" maxlength="1500"></textarea></label>
-      <p class="muted">${t("waNote")} ${t("clearNote")}</p>
+      <p class="muted">${t("waNoteNew")}</p>
       <p role="alert" class="error" id="err" hidden></p>
-      <button class="primary full" type="submit">${t("continueWa")}</button></form>`);
+      <div class="sticky-co"><div class="sticky-total"><span>${TABLE ? t("itemsTotal") : t("grandTotal")}</span><b>${priced ? fmt(cartTotal() + feeNow()) : t("priceTbc")}</b></div><button class="primary full" type="submit">${t("continueWa")}</button></div></form>`);
   const f = d.querySelector("#co");
-  ["name", "address", "phone", "notes"].forEach(k => { if (f.elements[k]) { f.elements[k].value = customer[k]; f.elements[k].addEventListener("input", e => { customer[k] = e.target.value; }); } });
-  d.querySelector("#clear").addEventListener("click", () => { cart = []; saveCart(); refreshCartUI(); renderCart(); });
+  ["name", "address", "phone", "notes"].forEach(k => { if (f.elements[k]) { f.elements[k].value = customer[k]; f.elements[k].addEventListener("input", e => { customer[k] = e.target.value; saveCust(); }); } });
+  d.querySelector("#clear").addEventListener("click", () => { if (!confirm(t("confirmClear"))) return; cart = []; saveCart(); refreshCartUI(); renderCart(); });
   d.querySelectorAll("[data-q]").forEach(b => b.addEventListener("click", () => changeQty(b.dataset.q, +b.dataset.d)));
-  d.querySelectorAll("[data-r]").forEach(b => b.addEventListener("click", () => { cart = cart.filter(l => l.id !== b.dataset.r); saveCart(); refreshCartUI(); renderCart(); }));
+  d.querySelectorAll("[data-r]").forEach(b => b.addEventListener("click", () => { if (!confirm(t("confirmRemove"))) return; cart = cart.filter(l => l.id !== b.dataset.r); saveCart(); refreshCartUI(); renderCart(); }));
   f.addEventListener("submit", checkout);
 }
 function orderText(){
@@ -249,6 +279,7 @@ function orderText(){
       ""
     ]),
     priced ? `إجمالي الأصناف: ${m(cartTotal())}` : "إجمالي الأصناف: يتأكد من المحل",
+    ...(TABLE ? [] : [`${I18N.ar.deliveryFee}: ${m(feeNow())}`, priced ? `${I18N.ar.grandTotal}: ${m(cartTotal() + feeNow())}` : ""]),
     `${I18N.ar.notes}: ${customer.notes || "لا توجد"}`,
     "",
     TABLE ? "" : I18N.ar.delivNote
@@ -260,18 +291,34 @@ function checkout(e){
   if (!cart.length) return;
   const phone = customer.phone.replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[\s()+-]/g, "");
   if (!/^\d{8,15}$/.test(phone)) { err.textContent = t("errPhone"); err.hidden = false; return; }
-  const text = orderText();
-  cart = []; saveCart(); customer.notes = "";
-  $("cart-dlg").close();
+  if (!TABLE && INFO.minOrder && allPriced() && cartTotal() < INFO.minOrder) { err.textContent = t("minOrderMsg").replace("{n}", fmt(INFO.minOrder)); err.hidden = false; return; }
+  const url = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(orderText());
   let win = null;
-  try { win = window.open("https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(text), "_blank"); if (win) win.opener = null; } catch (x) {}
-  refreshCartUI();
-  toast(win ? t("waReady") : t("waBlocked"));
+  try { win = window.open(url, "_blank"); if (win) win.opener = null; } catch (x) {}
+  showSent(url);
+}
+function showSent(url){
+  const d = $("cart-dlg");
+  dlgShell(d, t("sentTitle"), `<div class="empty"><p>${t("sentText")}</p>
+    <a class="primary full" href="${esc(url)}" target="_blank" rel="noopener">${t("sentAgain")}</a>
+    <button type="button" class="primary full" id="sent-yes">${t("sentYes")}</button>
+    <button type="button" class="ghost full" id="sent-back">${t("sentBack")}</button></div>`);
+  d.querySelector("#sent-yes").addEventListener("click", () => { cart = []; saveCart(); customer.notes = ""; refreshCartUI(); d.close(); });
+  d.querySelector("#sent-back").addEventListener("click", renderCart);
 }
 
 $("cart-btn").addEventListener("click", openCart);
 $("floating").addEventListener("click", openCart);
 $("menu-search").addEventListener("input", e => { query = e.target.value; renderMenu(); });
+function renderVisit(){
+  const el = $("visit-info"); if (!el) return;
+  const rows = [["📍", esc(t("address"))], ["📞", `<a href="tel:+201007155000">01007155000</a>`]];
+  if (INFO.hoursAr) rows.push(["🕘", esc(lang === "ar" ? INFO.hoursAr : INFO.hoursEn)]);
+  if (INFO.zonesAr) rows.push(["🛵", esc(lang === "ar" ? INFO.zonesAr : INFO.zonesEn)]);
+  if (INFO.mapUrl) rows.push(["🗺", `<a href="${esc(INFO.mapUrl)}" target="_blank" rel="noopener">${t("mapOpen")}</a>`]);
+  rows.push(["f", `<a href="https://www.facebook.com/people/Minos/61554114565502/" target="_blank" rel="noopener">${t("fb")}</a>`]);
+  el.innerHTML = rows.map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join("");
+}
 function applyLang(){
   document.documentElement.lang = lang === "ar" ? "ar" : "en";
   document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
@@ -284,6 +331,8 @@ function applyLang(){
     a.href = `https://wa.me/${WA_NUMBER}?text=${WA_MSG}`;
   });
   $("menu-search").placeholder = t("searchPh");
+  document.querySelectorAll("[data-aria]").forEach(el => el.setAttribute("aria-label", t(el.dataset.aria === "search" ? "searchAria" : el.dataset.aria)));
+  renderVisit();
   renderTabs();
   renderMenu();
   if ($("cart-dlg").open) renderCart();

@@ -43,7 +43,7 @@
       <a href="#visit" data-i18n="navVisit">زورونا</a>
     </nav>
     <button class="lang-btn" id="lang-btn" type="button">EN</button>
-    <button class="cart-btn" id="cart-btn" type="button" aria-label="السلة"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.5l2.2 10.2a1 1 0 0 0 1 .8h8.6a1 1 0 0 0 1-.8L20 7H6.2"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg><span data-i18n="cart">السلة</span><b id="cart-badge" hidden>0</b></button>
+    <button class="cart-btn" id="cart-btn" type="button" aria-label="السلة" data-aria="cart"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.5l2.2 10.2a1 1 0 0 0 1 .8h8.6a1 1 0 0 0 1-.8L20 7H6.2"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg><span data-i18n="cart">السلة</span><b id="cart-badge" hidden>0</b></button>
     <a class="wa-mini wa-link" href="https://wa.me/201007155000?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20Mino%27s%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B7%D9%84%D8%A8%20%D9%85%D9%86%20%D8%A7%D9%84%D9%85%D9%86%D9%8A%D9%88" target="_blank" rel="noopener"><span data-i18n="orderWa">اطلب واتساب</span></a>
   </div>
 </header>
@@ -73,7 +73,7 @@
         <div class="rule"></div>
       </div>
       <div class="menu-tools reveal">
-        <input id="menu-search" type="search" data-i18n-ph="searchPh" placeholder="ابحث في المنيو..." aria-label="بحث">
+        <input id="menu-search" type="search" data-i18n-ph="searchPh" placeholder="ابحث في المنيو..." aria-label="بحث" data-aria="search">
         <div class="menu-tabs" id="menu-tabs" role="tablist"></div>
       </div>
       <div id="menu-groups"></div>
@@ -92,11 +92,7 @@
       <div class="visit-grid">
         <div class="visit-card reveal">
           <h3 data-i18n="visitH">العنوان والتواصل</h3>
-          <dl>
-            <dt>📍</dt><dd data-i18n="address">شارع كفر العدوي، فاقوس</dd>
-            <dt>📞</dt><dd><a href="tel:+201007155000">01007155000</a></dd>
-            <dt>f</dt><dd><a href="https://www.facebook.com/people/Minos/61554114565502/" target="_blank" rel="noopener" data-i18n="fb">صفحة مينوز على فيسبوك</a></dd>
-          </dl>
+          <dl id="visit-info"></dl>
         </div>
         <div class="visit-card reveal">
           <h3 data-i18n="orderH">اطلب من مينوز</h3>
@@ -112,7 +108,7 @@
   <div class="wrap">
     <span class="brand-name">MINO'S</span>
     <p data-i18n="footNote">حلويات وقهوة مختصة — فاقوس</p>
-    <p>شارع كفر العدوي، فاقوس &nbsp;•&nbsp; <a href="tel:+201007155000">01007155000</a></p>
+    <p><span data-i18n="address">شارع كفر العدوي، فاقوس</span> &nbsp;•&nbsp; <a href="tel:+201007155000">01007155000</a></p>
     <div class="foot-links">
       <a href="#menu" data-i18n="navMenu">المنيو</a>
       <a href="#visit" data-i18n="navVisit">زورونا</a>

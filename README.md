@@ -70,3 +70,12 @@ python3 -m http.server 8000
 2. The real logo file (PNG with transparency if possible).
 3. Real photos of the shop's own dishes / interior.
 4. Opening hours.
+
+## Placeholders (invented, replace with real values)
+
+`menu.js` top block `MINO_INFO` and each item's `descAr/descEn/sizeAr/sizeEn`, plus every `price`, are placeholders: delivery fee 25 EGP, minimum order 100 EGP, hours, delivery areas, item descriptions and sizes.
+
+## Photo credits
+
+- `assets/croissant.jpg`: "Croissants au beurre" (Wikimedia Commons, CC0).
+- `assets/flatwhite.jpg`: "Flat white coffee with pretty feather pattern" (Wikimedia Commons, CC BY-SA 4.0).

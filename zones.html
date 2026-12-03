@@ -3,30 +3,33 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>تحديد مناطق التوصيل — Mino's</title>
+<title>تحديد مناطق التوصيل</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; font-family: -apple-system, "Segoe UI", Tahoma, sans-serif; background: #14110f; color: #f5efe6; }
   body { display: flex; flex-direction: column; }
-  header { padding: 12px 16px; background: #1e1a17; border-bottom: 1px solid #3a322c; }
-  header h1 { font-size: 18px; }
-  header p { font-size: 12.5px; color: #cbbfae; margin-top: 4px; line-height: 1.7; }
-  #map { flex: 1; min-height: 300px; }
-  #bar { padding: 10px 12px; background: #1e1a17; border-top: 1px solid #3a322c; display: flex; flex-wrap: wrap; gap: 8px; }
+  header { padding: 10px 16px; background: #1e1a17; border-bottom: 1px solid #3a322c; }
+  header h1 { font-size: 17px; }
+  header p { font-size: 12px; color: #cbbfae; margin-top: 3px; line-height: 1.6; }
+  #shopbar { display: flex; gap: 8px; padding: 8px 12px; background: #1e1a17; border-bottom: 1px solid #3a322c; align-items: center; }
+  #shopSelect { flex: 1; font-size: 15px; padding: 10px; border-radius: 10px; border: 1px solid #55483c; background: #14110f; color: #f5efe6; font-family: inherit; font-weight: 700; }
+  #shopbar button { padding: 10px 12px; font-size: 13.5px; border-radius: 10px; background: #4a3d33; }
+  #map { flex: 1; min-height: 280px; }
   button { font-family: inherit; border: 0; border-radius: 12px; padding: 12px 16px; font-size: 15px; font-weight: 700; cursor: pointer; color: #fff; }
+  #bar { padding: 10px 12px; background: #1e1a17; border-top: 1px solid #3a322c; display: flex; flex-wrap: wrap; gap: 8px; }
   .btn-draw { background: #c8871e; flex: 1; }
   .btn-done { background: #2e7d32; flex: 1; display: none; }
   .btn-undo { background: #6d5f52; display: none; }
   .btn-cancel { background: #8a3b2e; display: none; }
-  .btn-copy { background: #2e5f8a; flex: 1; }
   .btn-shop { background: #4a3d33; flex: 1; }
+  .btn-copy { background: #2e5f8a; flex: 1; }
   .btn-share { background: #4a3d33; }
   #feeBox { display: none; padding: 12px; background: #262019; border-top: 1px solid #3a322c; }
   #feeBox label { font-size: 14px; display: block; margin-bottom: 8px; }
   #feeBox .row { display: flex; gap: 8px; }
   #feeInput { flex: 1; font-size: 18px; padding: 10px; border-radius: 10px; border: 1px solid #55483c; background: #14110f; color: #f5efe6; }
-  #zones { max-height: 140px; overflow-y: auto; padding: 8px 12px; background: #181410; border-top: 1px solid #3a322c; }
+  #zones { max-height: 130px; overflow-y: auto; padding: 6px 12px; background: #181410; border-top: 1px solid #3a322c; }
   .zone-row { display: flex; align-items: center; gap: 8px; padding: 7px 4px; font-size: 14.5px; border-bottom: 1px solid #2a231d; }
   .zone-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
   .zone-row span.name { flex: 1; }
@@ -34,16 +37,21 @@
   .zone-row button.del { background: #8a3b2e; }
   #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #2e7d32; color: #fff; padding: 12px 22px; border-radius: 12px; font-size: 15px; font-weight: 700; display: none; z-index: 9999; }
   #out { display: none; }
-  .hint { font-size: 12px; color: #a89880; padding: 6px 12px 0; background: #1e1a17; }
+  .hint { font-size: 12px; color: #a89880; padding: 6px 12px; background: #1e1a17; }
 </style>
 </head>
 <body>
 <header>
   <h1>رسم مناطق التوصيل</h1>
-  <p>١) دوس «ارسم منطقة» ٢) دوس على الخريطة نقطة نقطة حوالين المنطقة ٣) دوس «خلصت الرسمة» ٤) اكتب سعر التوصيل. كرر لكل منطقة، وبعدين «انسخ النطاقات» وابعتلي النص.</p>
+  <p>لكل محل مناطقه: اختار المحل أو ضيف جديد، حدد مكانه على الخريطة، وبعدين «ارسم منطقة» وعلّم نقط حوالينها واكتب سعر التوصيل. في الآخر «انسخ النطاقات» وابعتلي النص.</p>
 </header>
+<div id="shopbar">
+  <select id="shopSelect"></select>
+  <button id="renameBtn">✏️ الاسم</button>
+  <button id="newShopBtn">＋ محل</button>
+</div>
 <div id="map"></div>
-<div class="hint" id="hint">المحل علامته 📍 حمرا. ممكن تكبّر وتقرّب الخريطة عادي.</div>
+<div class="hint" id="hint">علامة 📍 هي مكان المحل. تقدر تسحبها أو تدوس «حدد مكان المحل» وتدوس على الخريطة.</div>
 <div id="feeBox">
   <label>سعر التوصيل للمنطقة دي (بالجنيه):</label>
   <div class="row">
@@ -65,44 +73,51 @@
 <textarea id="out"></textarea>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-let shop = [30.71521, 31.78868]; // default guess; user sets the real spot
-try { const s = JSON.parse(localStorage.getItem('minosShop') || 'null'); if (Array.isArray(s) && s.length === 2) shop = s; } catch (e) {}
 const COLORS = ['#e6194b','#3cb44b','#4363d8','#f58231','#911eb4','#42d4f4','#f032e6','#bfef45','#469990','#9a6324'];
+const DEFAULT_LOC = [30.71521, 31.78868]; // Faqus
+const $ = id => document.getElementById(id);
 
-const map = L.map('map', { zoomControl: true }).setView(shop, 13);
+/* ---------- data: shops, each with name, loc, zones ---------- */
+let data = { current: 0, shops: [] };
+try {
+  const d = JSON.parse(localStorage.getItem('minosTool') || 'null');
+  if (d && Array.isArray(d.shops)) data = d;
+} catch (e) {}
+/* migrate the first version (single shop) */
+if (!data.shops.length) {
+  let loc = DEFAULT_LOC, zones = [];
+  try { const s = JSON.parse(localStorage.getItem('minosShop') || 'null'); if (Array.isArray(s) && s.length === 2) loc = s; } catch (e) {}
+  try { const z = JSON.parse(localStorage.getItem('minosZones') || '[]'); if (Array.isArray(z)) zones = z; } catch (e) {}
+  data.shops.push({ name: "Mino's", loc, zones });
+  persist();
+}
+function persist() {
+  try { localStorage.setItem('minosTool', JSON.stringify({ current: data.current, shops: data.shops })); } catch (e) {}
+}
+const shop = () => data.shops[data.current];
+
+/* ---------- map ---------- */
+const map = L.map('map', { zoomControl: true }).setView(shop().loc, 13);
 const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' });
 const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Esri' });
 sat.addTo(map);
 L.control.layers({ 'قمر صناعي': sat, 'شوارع': osm }).addTo(map);
 
-const shopMarker = L.marker(shop, { draggable: true }).addTo(map)
-  .bindTooltip('📍 المحل — لو المكان غلط: دوس «حدد مكان المحل» تحت وبعدين دوس على الخريطة', { permanent: true, direction: 'top', offset: [0, -10] });
-function setShop(latlng) {
-  shop = [+latlng.lat.toFixed(6), +latlng.lng.toFixed(6)];
-  shopMarker.setLatLng(shop);
-  try { localStorage.setItem('minosShop', JSON.stringify(shop)); } catch (e) {}
+const shopMarker = L.marker(shop().loc, { draggable: true }).addTo(map);
+shopMarker.bindTooltip('', { permanent: true, direction: 'top', offset: [0, -10] });
+function setShopLoc(latlng) {
+  shop().loc = [+latlng.lat.toFixed(6), +latlng.lng.toFixed(6)];
+  shopMarker.setLatLng(shop().loc);
+  persist();
 }
-shopMarker.on('dragend', () => setShop(shopMarker.getLatLng()));
+shopMarker.on('dragend', () => { setShopLoc(shopMarker.getLatLng()); toast('اتحفظ مكان المحل ✅'); });
 
-let settingShop = false;
-const shopBtn = document.getElementById('shopBtn');
-shopBtn.onclick = () => {
-  settingShop = true;
-  clearDraft();
-  setMode(false);
-  feeBox.style.display = 'none';
-  document.getElementById('hint').textContent = 'دوس على الخريطة في مكان المحل الصح.';
-  shopBtn.style.background = '#2e7d32';
-};
-
-let zones = [];       // { fee, latlngs, layer }
-let drawing = false;
-let draft = [];       // latlngs of the polygon being drawn
-let draftLine = null, draftMarkers = [];
-
-const $ = id => document.getElementById(id);
+/* ---------- drawing state ---------- */
+let drawing = false, settingShop = false, pendingNewShop = null;
+let draft = [], draftLine = null, draftMarkers = [];
 const drawBtn = $('drawBtn'), doneBtn = $('doneBtn'), undoBtn = $('undoBtn'),
-      cancelBtn = $('cancelBtn'), feeBox = $('feeBox'), feeInput = $('feeInput');
+      cancelBtn = $('cancelBtn'), feeBox = $('feeBox'), feeInput = $('feeInput'),
+      shopBtn = $('shopBtn');
 
 function toast(msg, ok = true) {
   const t = $('toast');
@@ -111,6 +126,7 @@ function toast(msg, ok = true) {
   t.style.display = 'block';
   setTimeout(() => t.style.display = 'none', 2200);
 }
+const HINT_IDLE = 'علامة 📍 هي مكان المحل. تقدر تسحبها أو تدوس «حدد مكان المحل» وتدوس على الخريطة.';
 
 function setMode(d) {
   drawing = d;
@@ -118,19 +134,15 @@ function setMode(d) {
   doneBtn.style.display = d ? 'block' : 'none';
   undoBtn.style.display = d ? 'block' : 'none';
   cancelBtn.style.display = d ? 'block' : 'none';
-  $('hint').textContent = d
-    ? 'دوس على الخريطة عشان تحط نقطة. «تراجع» يشيل آخر نقطة.'
-    : 'المحل علامته 📍 حمرا. ممكن تكبّر وتقرّب الخريطة عادي.';
+  $('hint').textContent = d ? 'دوس على الخريطة عشان تحط نقطة. «تراجع» يشيل آخر نقطة.' : HINT_IDLE;
   map.dragging[d ? 'disable' : 'enable']();
 }
-
 function clearDraft() {
   draft = [];
   if (draftLine) { map.removeLayer(draftLine); draftLine = null; }
   draftMarkers.forEach(m => map.removeLayer(m));
   draftMarkers = [];
 }
-
 function redrawDraft() {
   if (draftLine) map.removeLayer(draftLine);
   draftMarkers.forEach(m => map.removeLayer(m));
@@ -141,10 +153,19 @@ function redrawDraft() {
 map.on('click', e => {
   if (settingShop) {
     settingShop = false;
-    setShop(e.latlng);
     shopBtn.style.background = '#4a3d33';
-    document.getElementById('hint').textContent = 'اتحفظ مكان المحل ✅';
-    toast('اتحفظ مكان المحل ✅');
+    if (pendingNewShop) {
+      data.shops.push({ name: pendingNewShop, loc: [+e.latlng.lat.toFixed(6), +e.latlng.lng.toFixed(6)], zones: [] });
+      data.current = data.shops.length - 1;
+      pendingNewShop = null;
+      persist();
+      loadShop();
+      toast('اتحفظ المحل ✅ ارسم مناطقه دلوقتي');
+    } else {
+      setShopLoc(e.latlng);
+      $('hint').textContent = HINT_IDLE;
+      toast('اتحفظ مكان المحل ✅');
+    }
     return;
   }
   if (!drawing) return;
@@ -155,7 +176,6 @@ map.on('click', e => {
 drawBtn.onclick = () => { clearDraft(); feeBox.style.display = 'none'; setMode(true); };
 undoBtn.onclick = () => { draft.pop(); redrawDraft(); };
 cancelBtn.onclick = () => { clearDraft(); setMode(false); };
-
 doneBtn.onclick = () => {
   if (draft.length < 3) { toast('لازم ٣ نقط على الأقل', false); return; }
   setMode(false);
@@ -163,7 +183,30 @@ doneBtn.onclick = () => {
   feeInput.value = '';
   feeInput.focus();
 };
+shopBtn.onclick = () => {
+  settingShop = true;
+  pendingNewShop = null;
+  clearDraft();
+  setMode(false);
+  feeBox.style.display = 'none';
+  $('hint').textContent = 'دوس على الخريطة في مكان المحل الصح.';
+  shopBtn.style.background = '#2e7d32';
+};
 
+/* ---------- zones ---------- */
+let zoneLayers = [];
+function addZone(fee, latlngs) {
+  const color = COLORS[shop().zones.length % COLORS.length];
+  shop().zones.push({ fee, points: latlngs, color });
+  renderZoneLayers();
+  persist();
+}
+function renderZoneLayers() {
+  zoneLayers.forEach(l => map.removeLayer(l));
+  shop().zones.forEach((z, i) => { if (!z.color) z.color = COLORS[i % COLORS.length]; });
+  zoneLayers = shop().zones.map(z =>
+    L.polygon(z.points, { color: z.color, weight: 3, fillColor: z.color, fillOpacity: 0.25 }).addTo(map));
+}
 $('feeSave').onclick = () => {
   const fee = parseInt(feeInput.value, 10);
   if (isNaN(fee) || fee < 0) { toast('اكتب سعر صحيح', false); return; }
@@ -173,30 +216,10 @@ $('feeSave').onclick = () => {
   renderZones();
   toast('اتحفظت المنطقة ✅');
 };
-
-function addZone(fee, latlngs) {
-  const color = COLORS[zones.length % COLORS.length];
-  const layer = L.polygon(latlngs, { color, weight: 3, fillColor: color, fillOpacity: 0.25 }).addTo(map);
-  zones.push({ fee, latlngs, layer, color });
-  persist();
-}
-
-function persist() {
-  try { localStorage.setItem('minosZones', JSON.stringify(zones.map(z => ({ fee: z.fee, points: z.latlngs })))); } catch (e) {}
-}
-
-(function restore() {
-  try {
-    const saved = JSON.parse(localStorage.getItem('minosZones') || '[]');
-    saved.forEach(z => { if (z.points && z.points.length >= 3) addZone(z.fee, z.points); });
-    if (zones.length) renderZones();
-  } catch (e) {}
-})();
-
 function renderZones() {
-  const el = $('zones');
-  if (!zones.length) { el.innerHTML = ''; return; }
-  el.innerHTML = zones.map((z, i) =>
+  const el = $('zones'), zs = shop().zones;
+  if (!zs.length) { el.innerHTML = ''; return; }
+  el.innerHTML = zs.map((z, i) =>
     `<div class="zone-row">
        <span class="zone-dot" style="background:${z.color}"></span>
        <span class="name">منطقة ${i + 1}: التوصيل ${z.fee} ج</span>
@@ -205,31 +228,56 @@ function renderZones() {
      </div>`).join('');
   el.querySelectorAll('[data-e]').forEach(b => b.onclick = () => {
     const i = +b.dataset.e;
-    const v = prompt(`سعر التوصيل لمنطقة ${i + 1}:`, zones[i].fee);
+    const v = prompt(`سعر التوصيل لمنطقة ${i + 1}:`, zs[i].fee);
     const fee = parseInt(v, 10);
-    if (!isNaN(fee) && fee >= 0) { zones[i].fee = fee; persist(); renderZones(); }
+    if (!isNaN(fee) && fee >= 0) { zs[i].fee = fee; persist(); renderZones(); }
   });
   el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => {
-    const i = +b.dataset.d;
-    map.removeLayer(zones[i].layer);
-    zones.splice(i, 1);
+    zs.splice(+b.dataset.d, 1);
+    renderZoneLayers();
     persist();
     renderZones();
   });
 }
 
+/* ---------- shops bar ---------- */
+function loadShop() {
+  const sel = $('shopSelect');
+  sel.innerHTML = data.shops.map((s, i) => `<option value="${i}" ${i === data.current ? 'selected' : ''}>${s.name}</option>`).join('');
+  shopMarker.setLatLng(shop().loc);
+  shopMarker.setTooltipContent('📍 ' + shop().name);
+  renderZoneLayers();
+  renderZones();
+  map.setView(shop().loc, 13);
+  persist();
+}
+$('shopSelect').onchange = e => { data.current = +e.target.value; clearDraft(); setMode(false); feeBox.style.display = 'none'; loadShop(); };
+$('renameBtn').onclick = () => {
+  const v = prompt('اسم المحل:', shop().name);
+  if (v && v.trim()) { shop().name = v.trim(); persist(); loadShop(); }
+};
+$('newShopBtn').onclick = () => {
+  const v = prompt('اسم المحل الجديد:');
+  if (!v || !v.trim()) return;
+  pendingNewShop = v.trim();
+  settingShop = true;
+  clearDraft();
+  setMode(false);
+  feeBox.style.display = 'none';
+  $('hint').textContent = `دوس على الخريطة في مكان «${pendingNewShop}».`;
+  toast('دلوقتي حدد مكانه على الخريطة');
+};
+
+/* ---------- export ---------- */
 function buildJSON() {
   return JSON.stringify({
-    shop: [+shop[0].toFixed(5), +shop[1].toFixed(5)],
-    zones: zones.map(z => ({
-      fee: z.fee,
-      points: z.latlngs.map(p => [+p[0].toFixed(5), +p[1].toFixed(5)])
-    }))
+    shop: shop().name,
+    location: [+shop().loc[0].toFixed(5), +shop().loc[1].toFixed(5)],
+    zones: shop().zones.map(z => ({ fee: z.fee, points: z.points.map(p => [+p[0].toFixed(5), +p[1].toFixed(5)]) }))
   });
 }
-
 function copyJSON() {
-  if (!zones.length) { toast('ارسم منطقة الأول', false); return null; }
+  if (!shop().zones.length) { toast('ارسم منطقة الأول', false); return null; }
   const json = buildJSON();
   const done = () => toast('اتنسخ ✅ ابعتهولي في الشات');
   if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -245,12 +293,13 @@ function fallbackCopy(text, done) {
   try { document.execCommand('copy'); done(); } catch (e) { toast('انسخ النص يدويًا من المربع', false); }
   ta.style.display = 'none';
 }
-
 $('copyBtn').onclick = copyJSON;
 $('shareBtn').onclick = () => {
   const json = copyJSON();
   if (json && navigator.share) navigator.share({ text: json }).catch(() => {});
 };
+
+loadShop();
 </script>
 </body>
 </html>

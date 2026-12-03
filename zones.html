@@ -243,7 +243,7 @@ bldBtn.onclick = async () => {
     const c = CENTROIDS[i];
     if (c[0] < b.getSouth() || c[0] > b.getNorth() || c[1] < b.getWest() || c[1] > b.getEast()) continue;
     bldLayers.push(L.polygon(BUILDINGS[i], {
-      color: '#8a7a5c', weight: 0.6, fillColor: '#d9c9a3', fillOpacity: 0.45, interactive: false
+      color: '#5c3d0e', weight: 1, fillColor: '#e8a13c', fillOpacity: 0.55, interactive: false
     }).addTo(map));
   }
   bldBtn.style.background = '#2e7d32';
@@ -355,7 +355,7 @@ map.on('click', e => {
     streetLayers = streetLayers.concat(lines.map(w =>
       L.polyline(w, { color: '#c8871e', weight: 6, opacity: 0.8, interactive: false }).addTo(map)));
     streetLayers = streetLayers.concat(buildings.map(w =>
-      L.polygon(w, { color: '#8a7a5c', weight: 0.6, fillColor: '#c8871e', fillOpacity: 0.4, interactive: false }).addTo(map)));
+      L.polygon(w, { color: '#5c3d0e', weight: 1, fillColor: '#e8a13c', fillOpacity: 0.55, interactive: false }).addTo(map)));
     lastStreet = { streets: lines, buildings };
     $('streetInfo').textContent = (named ? `الشارع: ${best.name} — ` : '') +
       `${buildings.length} عمارة جنب الشارع. اعمله منطقة بضغطة أو ارسم يدوي.`;

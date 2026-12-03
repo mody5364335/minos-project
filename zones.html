@@ -6,117 +6,106 @@
 <title>مناطق التوصيل</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; font-family: -apple-system, "Segoe UI", Tahoma, sans-serif; background: #161513; color: #efe9df; }
-  body { display: flex; flex-direction: column; }
-  header { padding: 12px 16px 10px; background: #161513; display: flex; align-items: center; gap: 10px; }
-  header h1 { font-size: 16px; font-weight: 700; flex: 1; }
-  #shopbar { display: flex; gap: 6px; padding: 0 12px 10px; align-items: center; }
-  #shopSelect { flex: 1; font-size: 14px; padding: 9px 10px; border-radius: 10px; border: 1px solid #3a352f; background: #211e1a; color: #efe9df; font-family: inherit; font-weight: 600; }
-  #shopbar button { padding: 9px 12px; font-size: 13px; border-radius: 10px; background: #211e1a; border: 1px solid #3a352f; color: #d8cfc0; }
-  #map { flex: 1; min-height: 280px; border-top: 1px solid #2c2823; border-bottom: 1px solid #2c2823; }
-  button { font-family: inherit; border: 0; border-radius: 10px; padding: 11px 13px; font-size: 14px; font-weight: 600; cursor: pointer; color: #efe9df; background: #2a2621; }
-  #bar { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 6px; }
-  #bar button { padding: 12px 6px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
-  .grid3 button { font-size: 13px; padding: 12px 2px; }
-  .btn-primary { background: #b57708; }
-  .btn-accent { background: #31588c; }
-  .btn-done { background: #2e7d32; display: none; }
-  #drawRow { display: none; }
-  .btn-cancel { background: #6e2f24; }
-  #feeBox, #streetBox { display: none; padding: 10px 12px; background: #1e1b17; border-top: 1px solid #2c2823; }
-  #feeBox label, #streetInfo { font-size: 13.5px; display: block; margin-bottom: 8px; color: #d8cfc0; }
-  #feeBox .row, #streetBox .row { display: flex; gap: 6px; flex-wrap: wrap; }
-  #streetBox .row { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 6px; }
-  #streetBox .row button { padding: 11px 2px; font-size: 13px; white-space: nowrap; }
-  #streetBox .row.grid2s { grid-template-columns: 1fr 1fr; }
-  #feeInput { flex: 1; font-size: 17px; padding: 10px; border-radius: 10px; border: 1px solid #3a352f; background: #161513; color: #efe9df; }
-  .btn-save { background: #2e7d32; }
-  .btn-make { background: #2e7d32; }
-  .btn-muted { background: #2a2621; border: 1px solid #3a352f; color: #b7ab98; }
-  #zones { max-height: 128px; overflow-y: auto; padding: 4px 12px; }
-  .zone-row { display: flex; align-items: center; gap: 8px; padding: 8px 2px; font-size: 14px; border-bottom: 1px solid #26221d; }
-  .zone-row:last-child { border-bottom: 0; }
-  .zone-dot { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
-  .zone-row span.name { flex: 1; }
-  .zone-row button { padding: 6px 10px; font-size: 12.5px; border-radius: 8px; background: #2a2621; border: 1px solid #3a352f; color: #d8cfc0; }
-  .zone-row button.del { color: #e08070; }
-  #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #2e7d32; color: #fff; padding: 11px 20px; border-radius: 10px; font-size: 14px; font-weight: 600; display: none; z-index: 9999; max-width: 86vw; text-align: center; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  :root { --ink:#15181b; --paper:#fff; --wash:#f3f1ec; --line:#e3dfd7; --muted:#79736a; --accent:#17513c; }
+  html, body { height: 100%; }
+  body { display: flex; flex-direction: column; background: var(--wash); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, "Helvetica Neue", sans-serif; font-size: 15px; line-height: 1.4; }
+  header { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 14px; background: var(--paper); border-bottom: 1px solid var(--line); flex: 0 0 auto; }
+  header h1 { font-size: 15px; font-weight: 700; letter-spacing: -.2px; flex: 1; }
+  .shopbar { display: flex; align-items: center; max-width: 54%; }
+  #shopSelect { appearance: none; background: transparent; border: 0; font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); padding: 6px 2px; max-width: 150px; text-overflow: ellipsis; }
+  #shopMore { border: 0; background: transparent; font-size: 17px; line-height: 1; color: var(--muted); padding: 8px 4px; }
+  #map { flex: 1 1 auto; min-height: 220px; background: #e9e6e0; }
+  #panel { flex: 0 0 auto; background: var(--paper); border-top: 1px solid var(--line); padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+  .seg button { border: 0; background: var(--paper); padding: 10px 0; font: inherit; font-size: 14px; font-weight: 600; color: var(--muted); }
+  .seg button + button { border-inline-start: 1px solid var(--line); }
+  .seg button.on { background: var(--ink); color: #fff; }
+  .links { display: flex; justify-content: space-between; }
+  .links button { border: 0; background: none; font: inherit; font-size: 13px; color: var(--ink); padding: 11px 2px; }
+  .links button.on { color: var(--accent); font-weight: 700; }
+  #ctx { display: none; padding-bottom: 10px; }
+  .ctx-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 9px; }
+  .ctx-title { font-size: 15px; font-weight: 700; }
+  .ctx-meta { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .primary { width: 100%; border: 0; border-radius: 9px; background: var(--ink); color: #fff; font: inherit; font-size: 14px; font-weight: 700; padding: 12px 0; }
+  .ctx-links { display: flex; justify-content: space-between; margin-top: 4px; }
+  .ctx-links button { border: 0; background: none; font: inherit; font-size: 13px; color: var(--muted); padding: 9px 2px; }
+  .fee-row { display: flex; gap: 8px; }
+  .fee-row input { flex: 1; min-width: 0; font: inherit; font-size: 17px; font-weight: 600; padding: 11px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); color: var(--ink); }
+  .fee-row input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .fee-row button { border: 0; border-radius: 9px; background: var(--accent); color: #fff; font: inherit; font-size: 14px; font-weight: 700; padding: 0 22px; }
+  label.fee { display: block; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  #zones { max-height: 130px; overflow-y: auto; }
+  .zhead { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 0 2px; border-top: 1px solid var(--line); margin-top: 8px; }
+  .zhead span:first-child { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .zhead span:last-child { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .zrow { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+  .zrow:last-child { border-bottom: 0; }
+  .zdot { width: 8px; height: 8px; border-radius: 2px; flex: 0 0 auto; }
+  .zname { flex: 1; font-size: 14px; font-weight: 600; }
+  .zfee { font-size: 14px; font-variant-numeric: tabular-nums; }
+  .zfee em { font-style: normal; font-size: 11px; color: var(--muted); margin-inline-start: 3px; }
+  .zact { border: 0; background: none; font: inherit; font-size: 12.5px; color: var(--muted); padding: 6px 4px; }
+  .zact.del { color: #a4442f; }
+  #sheet { position: fixed; inset-inline-end: 14px; top: 54px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.10); display: none; z-index: 9000; overflow: hidden; }
+  #sheet button { display: block; width: 100%; border: 0; background: none; font: inherit; font-size: 14px; padding: 12px 18px; text-align: start; }
+  #sheet button + button { border-top: 1px solid var(--line); }
+  #toast { position: fixed; top: 62px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; font-size: 13px; font-weight: 600; padding: 10px 16px; border-radius: 8px; display: none; z-index: 9500; max-width: 86vw; text-align: center; }
+  .leaflet-control-attribution { display: none; }
   #out { display: none; }
-  #hint { font-size: 12px; color: #8f8474; padding: 8px 12px; min-height: 30px; }
 </style>
 </head>
 <body>
 <header>
   <h1>مناطق التوصيل</h1>
+  <div class="shopbar">
+    <select id="shopSelect"></select>
+    <button id="shopMore" aria-label="خيارات المحل">⋯</button>
+  </div>
 </header>
-<div id="shopbar">
-  <select id="shopSelect"></select>
-  <button id="renameBtn">تسمية</button>
-  <button id="newShopBtn">إضافة محل</button>
-</div>
 <div id="map"></div>
-<div id="hint"></div>
-<div id="feeBox">
-  <label>سعر التوصيل لهذه المنطقة (جنيه)</label>
-  <div class="row">
-    <input id="feeInput" type="number" inputmode="numeric" min="0" placeholder="15">
-    <button class="btn-save" id="feeSave">حفظ</button>
+<div id="panel">
+  <div id="ctx"></div>
+  <div class="seg" id="seg">
+    <button data-m="street" id="segStreet">شارع</button>
+    <button data-m="draw" id="segDraw">رسم</button>
   </div>
-</div>
-<div id="streetBox">
-  <span id="streetInfo"></span>
-  <div class="row">
-    <button id="streetGrowBtn">توسيع</button>
-    <button id="streetShrinkBtn">تضييق</button>
-    <button id="streetUndoBtn">حذف</button>
-    <button class="btn-muted" id="streetHideBtn">إخفاء</button>
-  </div>
-  <div class="row grid2s" style="margin-top:6px">
-    <button id="streetAddBtn">شارع إضافي</button>
-    <button class="btn-make" id="streetZoneBtn">تحويل لمنطقة</button>
-  </div>
-</div>
-<div id="zones"></div>
-<div id="bar">
-  <button class="btn-primary" id="drawBtn">رسم منطقة</button>
-  <button class="btn-done" id="doneBtn">إنهاء الرسم</button>
-  <div class="grid3" id="row2">
-    <button id="streetBtn">تحديد شارع</button>
-    <button id="bldBtn">المباني</button>
+  <div class="links">
+    <button id="bldBtn">بيوت</button>
     <button id="shopBtn">مكان المحل</button>
-  </div>
-  <div class="grid2" id="row3">
-    <button class="btn-accent" id="copyBtn">نسخ النطاقات</button>
+    <button id="copyBtn">نسخ</button>
     <button id="shareBtn">مشاركة</button>
   </div>
-  <div class="grid2" id="drawRow">
-    <button id="undoBtn">تراجع</button>
-    <button class="btn-cancel" id="cancelBtn">إلغاء</button>
-  </div>
+  <div id="zones"></div>
+</div>
+<div id="sheet">
+  <button id="renameBtn">تسمية المحل</button>
+  <button id="newShopBtn">إضافة محل</button>
 </div>
 <div id="toast"></div>
 <textarea id="out"></textarea>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-const COLORS = ['#d0403a','#3d8a4f','#3f6fb5','#d07f28','#8a4fae','#2fa8a0','#b5477e','#7a9a3a'];
-const DEFAULT_LOC = [30.71521, 31.78868];
 const $ = id => document.getElementById(id);
+const COLORS = ['#c0392b', '#1f6f4a', '#2f5d8c', '#b5711f', '#6d4a9c', '#207a76', '#a4426b', '#5f7a2a'];
+const LAT_M = 111320;
+const DEFAULT_LOC = [30.71521, 31.78868];
+const MAX_BLD = 4000;
+const cosLat = lat => Math.cos(lat * Math.PI / 180);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /* ---------- shops ---------- */
 let data = { current: 0, shops: [] };
 try {
   const d = JSON.parse(localStorage.getItem('minosTool') || 'null');
-  if (d && Array.isArray(d.shops)) data = d;
+  if (d && Array.isArray(d.shops) && d.shops.length) data = d;
 } catch (e) {}
 if (!data.shops.length) {
   let loc = DEFAULT_LOC, zones = [];
   try { const s = JSON.parse(localStorage.getItem('minosShop') || 'null'); if (Array.isArray(s) && s.length === 2) loc = s; } catch (e) {}
   try { const z = JSON.parse(localStorage.getItem('minosZones') || '[]'); if (Array.isArray(z)) zones = z; } catch (e) {}
-  data.shops.push({ name: "Mino's", loc, zones });
-  persist();
+  data.shops.push({ name: "Mino's", loc: loc, zones: zones });
 }
 function persist() {
   try { localStorage.setItem('minosTool', JSON.stringify({ current: data.current, shops: data.shops })); } catch (e) {}
@@ -125,48 +114,46 @@ const shop = () => data.shops[data.current];
 
 /* ---------- map ---------- */
 const map = L.map('map', { zoomControl: true, attributionControl: false }).setView(shop().loc, 14);
+const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 }).addTo(map);
 const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 });
-const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 });
-sat.addTo(map);
 L.control.layers({ 'قمر صناعي': sat, 'شوارع': osm }, {}, { position: 'topleft' }).addTo(map);
 
 const shopMarker = L.marker(shop().loc, { draggable: true }).addTo(map);
-shopMarker.bindTooltip('', { permanent: true, direction: 'top', offset: [0, -10] });
-function setShopLoc(latlng) {
-  shop().loc = [+latlng.lat.toFixed(6), +latlng.lng.toFixed(6)];
-  shopMarker.setLatLng(shop().loc);
+shopMarker.bindTooltip(shop().name, { permanent: true, direction: 'top', offset: [0, -10] });
+shopMarker.on('dragend', () => {
+  shop().loc = [+shopMarker.getLatLng().lat.toFixed(6), +shopMarker.getLatLng().lng.toFixed(6)];
   persist();
-}
-shopMarker.on('dragend', () => { setShopLoc(shopMarker.getLatLng()); toast('تم حفظ مكان المحل'); });
+  toast('تم حفظ مكان المحل');
+});
 
-/* ---------- local map data ---------- */
+/* ---------- map data ---------- */
 let BUILDINGS = null, CENTROIDS = null, STREETS = null, dataLoading = null;
 async function loadMapData() {
   if (BUILDINGS && STREETS) return;
   if (dataLoading) return dataLoading;
   dataLoading = (async () => {
     try {
-      const [b, s] = await Promise.all([
+      const res = await Promise.all([
         fetch('assets/faqus-buildings.json').then(r => { if (!r.ok) throw 0; return r.json(); }),
         fetch('assets/faqus-streets.json').then(r => { if (!r.ok) throw 0; return r.json(); })
       ]);
-      BUILDINGS = b;
-      CENTROIDS = b.map(poly => {
+      BUILDINGS = res[0];
+      CENTROIDS = BUILDINGS.map(poly => {
         let la = 0, ln = 0;
         poly.forEach(p => { la += p[0]; ln += p[1]; });
         return [la / poly.length, ln / poly.length];
       });
-      STREETS = s.streets;
+      STREETS = res[1].streets;
+      buildSegIndex();
     } catch (e) {
       dataLoading = null;
-      throw new Error('تعذر تحميل بيانات الخريطة. تحقق من الاتصال ثم أعد المحاولة.');
+      throw new Error('تعذر تحميل بيانات الخريطة. تحقق من الاتصال وأعد المحاولة.');
     }
   })();
   return dataLoading;
 }
 
-const LAT_M = 111320;
-const cosLat = lat => Math.cos(lat * Math.PI / 180);
+/* ---------- geometry primitives ---------- */
 function distPointSeg(p, a, b) {
   const cy = LAT_M, cx = LAT_M * cosLat(p[0]);
   const px = p[1] * cx, py = p[0] * cy, ax = a[1] * cx, ay = a[0] * cy, bx = b[1] * cx, by = b[0] * cy;
@@ -176,97 +163,11 @@ function distPointSeg(p, a, b) {
   t = Math.max(0, Math.min(1, t));
   return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
 }
-const distToLine = (p, line) => {
+function distToLine(p, line) {
   let d = Infinity;
   for (let i = 0; i < line.length - 1; i++) d = Math.min(d, distPointSeg(p, line[i], line[i + 1]));
   return d;
-};
-
-/* ---------- ui state ---------- */
-let drawing = false, settingShop = false, pendingNewShop = null, streetMode = false;
-let draft = [], draftLine = null, draftMarkers = [], draftShape = 'line';
-let bldLayers = [];
-let picks = [];              // [{name, tap, radius, lines:[streetIdx]}]
-let pickLayers = [], pickBuildings = [];
-const drawBtn = $('drawBtn'), doneBtn = $('doneBtn'), undoBtn = $('undoBtn'),
-      cancelBtn = $('cancelBtn'), feeBox = $('feeBox'), feeInput = $('feeInput'),
-      shopBtn = $('shopBtn'), bldBtn = $('bldBtn'), streetBtn = $('streetBtn');
-
-const HINT_IDLE = 'لتعديل مكان المحل: اسحب علامته أو استخدم زر «مكان المحل».';
-function toast(msg, ok = true, ms = 2200) {
-  const t = $('toast');
-  t.textContent = msg;
-  t.style.background = ok ? '#2e7d32' : '#6e2f24';
-  t.style.display = 'block';
-  clearTimeout(t._h);
-  t._h = setTimeout(() => t.style.display = 'none', ms);
 }
-$('hint').textContent = HINT_IDLE;
-
-function setMode(d) {
-  drawing = d;
-  drawBtn.style.display = d ? 'none' : 'block';
-  doneBtn.style.display = d ? 'block' : 'none';
-  $('row2').style.display = d ? 'none' : 'grid';
-  $('row3').style.display = d ? 'none' : 'grid';
-  $('drawRow').style.display = d ? 'grid' : 'none';
-  $('hint').textContent = d ? 'اضغط على الخريطة لإضافة نقط الحدود، ثم «إنهاء الرسم».' : HINT_IDLE;
-  map.dragging[d ? 'disable' : 'enable']();
-}
-function clearDraft() {
-  draft = [];
-  draftShape = 'line';
-  if (draftLine) { map.removeLayer(draftLine); draftLine = null; }
-  draftMarkers.forEach(m => map.removeLayer(m));
-  draftMarkers = [];
-}
-function redrawDraft() {
-  if (draftLine) { map.removeLayer(draftLine); draftLine = null; }
-  draftMarkers.forEach(m => map.removeLayer(m));
-  draftMarkers = [];
-  if (draftShape === 'poly' && draft.length >= 3) {
-    draftLine = L.polygon(draft, { color: '#b57708', weight: 2.5, fillColor: '#b57708', fillOpacity: 0.24 }).addTo(map);
-    return;
-  }
-  draftMarkers = draft.map(p => L.circleMarker(p, { radius: 5, color: '#fff', weight: 2, fillColor: '#b57708', fillOpacity: 1 }).addTo(map));
-  draftLine = draft.length > 1 ? L.polyline(draft, { color: '#b57708', dashArray: '5 6', weight: 2.5 }).addTo(map) : null;
-}
-
-/* ---------- buildings in view ---------- */
-bldBtn.onclick = async () => {
-  if (bldLayers.length) {
-    bldLayers.forEach(l => map.removeLayer(l));
-    bldLayers = [];
-    bldBtn.style.background = '';
-    return;
-  }
-  bldBtn.textContent = 'جاري التحميل…';
-  try { await loadMapData(); } catch (e) {
-    bldBtn.textContent = 'المباني';
-    toast(e.message, false, 3500);
-    return;
-  }
-  bldBtn.textContent = 'المباني';
-  const b = map.getBounds();
-  let shown = 0;
-  for (let i = 0; i < CENTROIDS.length; i++) {
-    const c = CENTROIDS[i];
-    if (c[0] >= b.getSouth() && c[0] <= b.getNorth() && c[1] >= b.getWest() && c[1] <= b.getEast()) shown++;
-  }
-  if (shown > 3500) { toast('كبّر الخريطة أكثر لعرض المباني', false); return; }
-  if (!shown) { toast('لا توجد مبانٍ مسجلة في هذا النطاق', false); return; }
-  for (let i = 0; i < BUILDINGS.length; i++) {
-    const c = CENTROIDS[i];
-    if (c[0] < b.getSouth() || c[0] > b.getNorth() || c[1] < b.getWest() || c[1] > b.getEast()) continue;
-    bldLayers.push(L.polygon(BUILDINGS[i], {
-      color: '#5c3d0e', weight: 1, fillColor: '#e8a13c', fillOpacity: 0.55, interactive: false
-    }).addTo(map));
-  }
-  bldBtn.style.background = '#2e7d32';
-  toast(shown + ' مبنى');
-};
-
-/* ---------- street picking (bounded, mergeable) ---------- */
 function projectOnLine(p, line) {
   const cy = LAT_M, cx = LAT_M * cosLat(p[0]);
   const px = p[1] * cx, py = p[0] * cy;
@@ -280,12 +181,12 @@ function projectOnLine(p, line) {
     let t = ((px - ax) * dx + (py - ay) * dy) / (len * len);
     t = Math.max(0, Math.min(1, t));
     const d = Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
-    if (d < best.dist) best = { dist: d, along: acc + t * len, seg: i, t };
+    if (d < best.dist) best = { dist: d, along: acc + t * len, seg: i, t: t };
     acc += len;
   }
   return best;
 }
-/* keep only the part of a way within +-L metres along the street from the tap */
+/* keep only the part of a way within +-L metres along the street from p */
 function clipLine(line, p, L) {
   const pr = projectOnLine(p, line);
   if (pr.dist > L) return null;
@@ -308,6 +209,104 @@ function clipLine(line, p, L) {
   }
   return out.length >= 2 ? out : null;
 }
+
+/* ---------- street segment index ---------- */
+let SEGINDEX = null;
+const SCELL_LAT = 60 / LAT_M, SCELL_LNG = 60 / (LAT_M * cosLat(30.7));
+function buildSegIndex() {
+  if (SEGINDEX) return;
+  SEGINDEX = new Map();
+  for (let w = 0; w < STREETS.length; w++) {
+    const pts = STREETS[w].pts;
+    for (let s = 0; s < pts.length - 1; s++) {
+      const a = pts[s], b = pts[s + 1];
+      const y0 = Math.floor(Math.min(a[0], b[0]) / SCELL_LAT), y1 = Math.floor(Math.max(a[0], b[0]) / SCELL_LAT);
+      const x0 = Math.floor(Math.min(a[1], b[1]) / SCELL_LNG), x1 = Math.floor(Math.max(a[1], b[1]) / SCELL_LNG);
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+        const k = y + ':' + x;
+        let arr = SEGINDEX.get(k);
+        if (!arr) { arr = []; SEGINDEX.set(k, arr); }
+        arr.push(w, s);
+      }
+    }
+  }
+}
+function nearestStreet(lat, lng, maxM) {
+  const cy = Math.floor(lat / SCELL_LAT), cx = Math.floor(lng / SCELL_LNG);
+  let best = null;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+    const arr = SEGINDEX.get((cy + dy) + ':' + (cx + dx));
+    if (!arr) continue;
+    for (let i = 0; i < arr.length; i += 2) {
+      const w = arr[i], s = arr[i + 1];
+      const pts = STREETS[w].pts;
+      const d = distPointSeg([lat, lng], pts[s], pts[s + 1]);
+      if (!best || d < best.d) best = { d: d, w: w };
+    }
+  }
+  return best && best.d <= maxM ? best : null;
+}
+
+/* ---------- buildings layer ---------- */
+const bldRenderer = L.canvas({ padding: 0.35 });
+let bldLayer = null, bldOn = false;
+function clearBuildings() {
+  if (bldLayer) { map.removeLayer(bldLayer); bldLayer = null; }
+}
+function buildingsInView() {
+  const b = map.getBounds(), out = [];
+  for (let i = 0; i < CENTROIDS.length; i++) {
+    const c = CENTROIDS[i];
+    if (c[0] < b.getSouth() || c[0] > b.getNorth() || c[1] < b.getWest() || c[1] > b.getEast()) continue;
+    out.push(i);
+  }
+  return out;
+}
+function renderBuildings(silent) {
+  clearBuildings();
+  if (!bldOn || !BUILDINGS) return;
+  const inView = buildingsInView();
+  if (!inView.length) { if (!silent) toast('لا توجد بيوت في هذا النطاق'); return; }
+  let list = inView, cut = false;
+  if (inView.length > MAX_BLD) {
+    const c0 = map.getCenter();
+    list = inView.map(i => [i, map.distance(c0, CENTROIDS[i])])
+                 .sort((p, q) => p[1] - q[1]).slice(0, MAX_BLD).map(p => p[0]);
+    cut = true;
+  }
+  const layers = [];
+  for (let i = 0; i < list.length; i++) {
+    layers.push(L.polygon(BUILDINGS[list[i]], {
+      renderer: bldRenderer, color: '#4a3211', weight: 1,
+      fillColor: '#e0a24a', fillOpacity: 0.55, interactive: false
+    }));
+  }
+  bldLayer = L.layerGroup(layers).addTo(map);
+  if (!silent) toast(cut ? 'عرض ' + MAX_BLD + ' بيت، كبّر لمزيد' : list.length + ' بيت');
+}
+async function toggleBuildings() {
+  if (bldOn) {
+    bldOn = false;
+    clearBuildings();
+    $('bldBtn').classList.remove('on');
+    return;
+  }
+  try { await loadMapData(); } catch (e) { toast(e.message); return; }
+  bldOn = true;
+  $('bldBtn').classList.add('on');
+  /* zoom in until the visible houses fit the cap, so the layer never comes up empty */
+  let guard = 0;
+  while (buildingsInView().length > MAX_BLD && map.getZoom() < 19 && guard++ < 6) map.setZoom(map.getZoom() + 1);
+  renderBuildings(false);
+}
+let bldTimer = null;
+map.on('moveend', () => {
+  if (!bldOn) return;
+  clearTimeout(bldTimer);
+  bldTimer = setTimeout(() => renderBuildings(true), 180);
+});
+
+/* ---------- street junction graph (for side streets) ---------- */
 const JCELL_LAT = 10 / LAT_M, JCELL_LNG = 10 / (LAT_M * 0.86);
 let JUNC = null;
 function buildGraph() {
@@ -323,174 +322,15 @@ function buildGraph() {
   }
 }
 function waysAt(v) {
+  if (!JUNC) buildGraph();
   const out = [];
   const ci = Math.floor(v[0] / JCELL_LAT), cj = Math.floor(v[1] / JCELL_LNG);
   for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
     const arr = JUNC.get((ci + a) + ':' + (cj + b));
-    if (arr) for (const i of arr) out.push(i);
+    if (arr) for (let i = 0; i < arr.length; i++) out.push(arr[i]);
   }
   return out;
 }
-function computePickLines(pick) {
-  /* nearest street to the tap, then a bounded stretch of it around the tap */
-  let bestAny = -1, bestAnyD = Infinity, bestNamed = -1, bestNamedD = Infinity;
-  for (let i = 0; i < STREETS.length; i++) {
-    const s = STREETS[i];
-    const d = distToLine(pick.tap, s.pts);
-    if (d < bestAnyD) { bestAnyD = d; bestAny = i; }
-    if (s.name && d < bestNamedD) { bestNamedD = d; bestNamed = i; }
-  }
-  if (bestAny < 0 || bestAnyD > 70) return null;
-  /* an unnamed alley right next to a named street: prefer the named street */
-  let idx = bestAny;
-  if (!STREETS[bestAny].name && bestNamed >= 0 && bestNamedD <= 40) idx = bestNamed;
-  pick.name = STREETS[idx].name;
-  const segs = [];
-  const used = new Set();
-  if (pick.name) {
-    for (let i = 0; i < STREETS.length; i++) {
-      if (STREETS[i].name !== pick.name) continue;
-      const cl = clipLine(STREETS[i].pts, pick.tap, pick.radius);
-      if (cl) { segs.push(cl); used.add(i); }
-    }
-  } else {
-    const cl = clipLine(STREETS[idx].pts, pick.tap, pick.radius);
-    if (cl) { segs.push(cl); used.add(idx); }
-  }
-  if (!segs.length) return null;
-  /* the side streets branching off the selected stretch, each kept short */
-  buildGraph();
-  const side = [];
-  let frontier = segs.slice();
-  const depths = [90, 50];
-  for (let lvl = 0; lvl < depths.length && used.size < 150; lvl++) {
-    const next = [];
-    for (const seg of frontier) {
-      for (const v of seg) {
-        for (const wi of waysAt(v)) {
-          if (used.has(wi)) continue;
-          used.add(wi);
-          const cl = clipLine(STREETS[wi].pts, v, depths[lvl]);
-          if (cl) next.push(cl);
-          if (used.size >= 150) break;
-        }
-        if (used.size >= 150) break;
-      }
-      if (used.size >= 150) break;
-    }
-    side.push(...next);
-    frontier = next;
-  }
-  pick.segs = segs.concat(side);
-  return pick;
-}
-function rebuildPickLayers() {
-  pickLayers.forEach(l => map.removeLayer(l));
-  pickLayers = [];
-  pickBuildings = [];
-  const allLines = [];
-  picks.forEach(p => p.segs.forEach(s => allLines.push(s)));
-  pickLayers = pickLayers.concat(allLines.map(w =>
-    L.polyline(w, { color: '#e8a13c', weight: 5, opacity: 0.85, interactive: false }).addTo(map)));
-  const boxes = allLines.map(line => {
-    let a = 90, b = -90, c = 180, d = -180;
-    line.forEach(q => {
-      if (q[0] < a) a = q[0];
-      if (q[0] > b) b = q[0];
-      if (q[1] < c) c = q[1];
-      if (q[1] > d) d = q[1];
-    });
-    return [a - 0.0006, b + 0.0006, c - 0.0007, d + 0.0007];
-  });
-  const taken = shop().zones.map(z => z.points);
-  for (let i = 0; i < BUILDINGS.length; i++) {
-    const c = CENTROIDS[i];
-    if (taken.length && taken.some(r => pointInRing(c[0], c[1], r))) continue;
-    for (let li = 0; li < allLines.length; li++) {
-      const bx = boxes[li];
-      if (c[0] < bx[0] || c[0] > bx[1] || c[1] < bx[2] || c[1] > bx[3]) continue;
-      if (distToLine(c, allLines[li]) <= 45) { pickBuildings.push(BUILDINGS[i]); break; }
-    }
-  }
-  pickLayers = pickLayers.concat(pickBuildings.map(w =>
-    L.polygon(w, { color: '#5c3d0e', weight: 1, fillColor: '#e8a13c', fillOpacity: 0.55, interactive: false }).addTo(map)));
-  const label = picks.length > 1 ? picks.length + ' شوارع' : (picks[0].name || 'شارع بدون اسم');
-  $('streetInfo').textContent = pickBuildings.length
-    ? label + ' · ' + pickBuildings.length + ' مبنى'
-    : label + ' · كله داخل مناطق محفوظة';
-  $('streetBox').style.display = picks.length ? 'block' : 'none';
-  const all = [];
-  picks.forEach(p => p.segs.forEach(s => all.push(...s)));
-  if (all.length > 1) map.fitBounds(L.latLngBounds(all), { padding: [45, 45], maxZoom: 18 });
-}
-function clearPicks() {
-  picks = [];
-  pickLayers.forEach(l => map.removeLayer(l));
-  pickLayers = [];
-  pickBuildings = [];
-  $('streetBox').style.display = 'none';
-  streetBtn.style.background = '';
-}
-streetBtn.onclick = async () => {
-  clearDraft();
-  setMode(false);
-  feeBox.style.display = 'none';
-  streetMode = true;
-  streetBtn.style.background = '#2e7d32';
-  $('hint').textContent = 'اضغط على الشارع المطلوب.';
-  try { await loadMapData(); } catch (e) {
-    streetMode = false;
-    streetBtn.style.background = '';
-    $('hint').textContent = HINT_IDLE;
-    toast(e.message, false, 3500);
-  }
-};
-$('streetAddBtn').onclick = () => {
-  streetMode = true;
-  streetBtn.style.background = '#2e7d32';
-  $('hint').textContent = 'اضغط على الشارع الإضافي.';
-};
-$('streetGrowBtn').onclick = () => {
-  if (!picks.length) return;
-  const p = picks[picks.length - 1];
-  if (p.radius >= 900) { toast('وصلت للحد الأقصى', false); return; }
-  p.radius += 150;
-  computePickLines(p);
-  rebuildPickLayers();
-};
-$('streetShrinkBtn').onclick = () => {
-  if (!picks.length) return;
-  const p = picks[picks.length - 1];
-  if (p.radius <= 75) { toast('وصلت للحد الأدنى', false); return; }
-  p.radius -= 75;
-  computePickLines(p);
-  rebuildPickLayers();
-};
-$('streetUndoBtn').onclick = () => {
-  if (!picks.length) return;
-  picks.pop();
-  if (!picks.length) { clearPicks(); return; }
-  rebuildPickLayers();
-};
-$('streetHideBtn').onclick = clearPicks;
-$('streetZoneBtn').onclick = () => {
-  if (!picks.length) return;
-  if (!pickBuildings.length) { toast('كل مباني التحديد داخل مناطق محفوظة', false); return; }
-  const segs = [];
-  picks.forEach(p => p.segs.forEach(s => segs.push(s)));
-  const ring = gridRing(pickBuildings, segs, { avoid: shop().zones.map(z => z.points), close: 2, eps: 4 });
-  if (!ring) { toast('لا يمكن تكوين منطقة من هذا التحديد', false); return; }
-  clearPicks();
-  draft = ring;
-  draftShape = 'poly';
-  redrawDraft();
-  map.fitBounds(L.latLngBounds(ring), { padding: [30, 30], maxZoom: 18 });
-  feeBox.style.display = 'block';
-  feeInput.value = '';
-  feeInput.focus();
-  toast('راجِع حدود المنطقة ثم احفظ السعر');
-};
-
 /* ---------- zone outline that follows the buildings ---------- */
 function pointInRing(lat, lng, ring) {
   let inside = false;
@@ -752,21 +592,317 @@ function clipRingToZones(ring) {
   return out || ring;
 }
 
-/* ---------- map clicks ---------- */
-map.on('click', e => {
-  if (streetMode) {
-    streetMode = false;
-    streetBtn.style.background = '';
-    $('hint').textContent = HINT_IDLE;
-    const pick = { name: '', tap: [e.latlng.lat, e.latlng.lng], radius: 150, segs: [] };
-    if (!computePickLines(pick)) { toast('لا يوجد شارع قريب من هذه النقطة', false); return; }
-    picks.push(pick);
-    rebuildPickLayers();
+
+/* ---------- state ---------- */
+let mode = null;                 /* null | 'street' | 'draw' | 'shop' */
+let picks = [];                  /* [{name, tap, radius, segs, ways}] */
+let pickLayers = [], pickBuildings = [];
+let draft = [], draftLine = null, draftMarkers = [], draftShape = 'line';
+let ctxMode = null;              /* 'street' | 'fee' | 'draw' */
+let pendingNewShop = null;
+const pickRenderer = L.canvas({ padding: 0.2 });
+const zoneRenderer = L.canvas({ padding: 0.2 });
+
+function toast(msg, ms) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(t._h);
+  t._h = setTimeout(() => { t.style.display = 'none'; }, ms || 2600);
+}
+function setMode(m) {
+  mode = m;
+  $('segStreet').classList.toggle('on', m === 'street');
+  $('segDraw').classList.toggle('on', m === 'draw');
+}
+
+/* ---------- street picking ---------- */
+function computePickLines(pick) {
+  let bestAny = -1, bestAnyD = Infinity, bestNamed = -1, bestNamedD = Infinity;
+  for (let i = 0; i < STREETS.length; i++) {
+    const s = STREETS[i];
+    const d = distToLine(pick.tap, s.pts);
+    if (d < bestAnyD) { bestAnyD = d; bestAny = i; }
+    if (s.name && d < bestNamedD) { bestNamedD = d; bestNamed = i; }
+  }
+  if (bestAny < 0 || bestAnyD > 55) return null;
+  let idx = bestAny;
+  if (!STREETS[bestAny].name && bestNamed >= 0 && bestNamedD <= 30) idx = bestNamed;
+  pick.name = STREETS[idx].name;
+  const segs = [];
+  const used = new Set();
+  if (pick.name) {
+    for (let i = 0; i < STREETS.length; i++) {
+      if (STREETS[i].name !== pick.name) continue;
+      const cl = clipLine(STREETS[i].pts, pick.tap, pick.radius);
+      if (cl) { segs.push(cl); used.add(i); }
+    }
+  } else {
+    const cl = clipLine(STREETS[idx].pts, pick.tap, pick.radius);
+    if (cl) { segs.push(cl); used.add(idx); }
+  }
+  if (!segs.length) return null;
+  /* side streets branching off the selected stretch, each kept short */
+  const side = [];
+  let frontier = segs.slice();
+  const depths = [90, 50];
+  for (let lvl = 0; lvl < depths.length && used.size < 150; lvl++) {
+    const next = [];
+    for (let fi = 0; fi < frontier.length; fi++) {
+      const seg = frontier[fi];
+      for (let vi = 0; vi < seg.length; vi++) {
+        const wl = waysAt(seg[vi]);
+        for (let wi = 0; wi < wl.length; wi++) {
+          const w = wl[wi];
+          if (used.has(w)) continue;
+          used.add(w);
+          const cl = clipLine(STREETS[w].pts, seg[vi], depths[lvl]);
+          if (cl) next.push(cl);
+          if (used.size >= 150) break;
+        }
+        if (used.size >= 150) break;
+      }
+      if (used.size >= 150) break;
+    }
+    side.push(...next);
+    frontier = next;
+  }
+  pick.segs = segs.concat(side);
+  pick.ways = used;
+  return pick;
+}
+function adjustRadius(delta) {
+  if (!picks.length) return;
+  const p = picks[picks.length - 1];
+  const next = Math.min(900, Math.max(75, p.radius + delta));
+  if (next === p.radius) { toast(delta > 0 ? 'وصلت للحد الأقصى' : 'وصلت للحد الأدنى'); return; }
+  p.radius = next;
+  computePickLines(p);
+  rebuildPickLayers();
+  renderCtx();
+}
+function rebuildPickLayers() {
+  pickLayers.forEach(l => map.removeLayer(l));
+  pickLayers = [];
+  pickBuildings = [];
+  const allLines = [];
+  picks.forEach(p => p.segs.forEach(s => allLines.push(s)));
+  pickLayers = pickLayers.concat(allLines.map(w =>
+    L.polyline(w, { color: '#a8700f', weight: 4, opacity: 0.9, interactive: false }).addTo(map)));
+  const boxes = allLines.map(line => {
+    let a = 90, b = -90, c = 180, d = -180;
+    line.forEach(q => {
+      if (q[0] < a) a = q[0];
+      if (q[0] > b) b = q[0];
+      if (q[1] < c) c = q[1];
+      if (q[1] > d) d = q[1];
+    });
+    return [a - 0.0005, b + 0.0005, c - 0.0006, d + 0.0006];
+  });
+  const selWays = new Set();
+  picks.forEach(p => p.ways.forEach(w => selWays.add(w)));
+  const taken = shop().zones.map(z => z.points);
+  const poly = [];
+  for (let i = 0; i < BUILDINGS.length; i++) {
+    const c = CENTROIDS[i];
+    let near = false;
+    for (let bi = 0; bi < boxes.length; bi++) {
+      const bx = boxes[bi];
+      if (c[0] >= bx[0] && c[0] <= bx[1] && c[1] >= bx[2] && c[1] <= bx[3]) { near = true; break; }
+    }
+    if (!near) continue;
+    if (taken.length) {
+      let inside = false;
+      for (let ti = 0; ti < taken.length; ti++) if (pointInRing(c[0], c[1], taken[ti])) { inside = true; break; }
+      if (inside) continue;
+    }
+    const ns = nearestStreet(c[0], c[1], 42);
+    if (!ns || !selWays.has(ns.w)) continue;
+    pickBuildings.push(BUILDINGS[i]);
+    poly.push(L.polygon(BUILDINGS[i], {
+      renderer: pickRenderer, color: '#5a3208', weight: 1.2,
+      fillColor: '#e0902c', fillOpacity: 0.75, interactive: false
+    }));
+  }
+  pickLayers = pickLayers.concat(poly);
+  pickLayers.forEach(l => l.addTo(map));
+  const all = [];
+  picks.forEach(p => p.segs.forEach(s => all.push(...s)));
+  if (all.length > 1) map.fitBounds(L.latLngBounds(all), { padding: [45, 45], maxZoom: 18 });
+}
+function clearPicks() {
+  picks = [];
+  pickLayers.forEach(l => map.removeLayer(l));
+  pickLayers = [];
+  pickBuildings = [];
+  if (ctxMode === 'street') ctxMode = null;
+  setMode(null);
+  renderCtx();
+}
+function makeZoneFromPicks() {
+  if (!picks.length) return;
+  if (!pickBuildings.length) { toast('كل بيوت التحديد داخل مناطق محفوظة'); return; }
+  const segs = [];
+  picks.forEach(p => p.segs.forEach(s => segs.push(s)));
+  const ring = gridRing(pickBuildings, segs, { avoid: shop().zones.map(z => z.points), close: 2, eps: 4 });
+  if (!ring) { toast('تعذر تكوين منطقة من هذا التحديد'); return; }
+  clearPicks();
+  draft = ring;
+  draftShape = 'poly';
+  redrawDraft();
+  map.fitBounds(L.latLngBounds(ring), { padding: [30, 30], maxZoom: 18 });
+  ctxMode = 'fee';
+  renderCtx();
+  const inp = $('feeInput');
+  if (inp) inp.focus();
+}
+
+/* ---------- drawing ---------- */
+function redrawDraft() {
+  if (draftLine) { map.removeLayer(draftLine); draftLine = null; }
+  draftMarkers.forEach(m => map.removeLayer(m));
+  draftMarkers = [];
+  if (draftShape === 'poly' && draft.length >= 3) {
+    draftLine = L.polygon(draft, { color: '#17513c', weight: 2.5, fillColor: '#17513c', fillOpacity: 0.2 }).addTo(map);
     return;
   }
-  if (settingShop) {
-    settingShop = false;
-    shopBtn.style.background = '';
+  draftMarkers = draft.map(p => L.circleMarker(p, { radius: 4.5, color: '#fff', weight: 2, fillColor: '#17513c', fillOpacity: 1 }).addTo(map));
+  draftLine = draft.length > 1 ? L.polyline(draft, { color: '#17513c', dashArray: '4 5', weight: 2 }).addTo(map) : null;
+}
+function clearDraft() {
+  draft = [];
+  draftShape = 'line';
+  if (draftLine) { map.removeLayer(draftLine); draftLine = null; }
+  draftMarkers.forEach(m => map.removeLayer(m));
+  draftMarkers = [];
+}
+
+/* ---------- zones ---------- */
+let zoneLayers = [];
+function renderZoneLayers() {
+  zoneLayers.forEach(l => map.removeLayer(l));
+  const zs = shop().zones;
+  zs.forEach((z, i) => { if (!z.color) z.color = COLORS[i % COLORS.length]; });
+  zoneLayers = zs.map(z => L.polygon(z.points, {
+    renderer: zoneRenderer, color: z.color, weight: 2.5,
+    fillColor: z.color, fillOpacity: 0.2, interactive: false
+  }).addTo(map));
+}
+function renderZones() {
+  const el = $('zones'), zs = shop().zones;
+  if (!zs.length) { el.innerHTML = ''; return; }
+  let h = '<div class="zhead"><span>المناطق</span><span>' + zs.length + '</span></div>';
+  for (let i = 0; i < zs.length; i++) {
+    h += '<div class="zrow"><span class="zdot" style="background:' + zs[i].color + '"></span>' +
+         '<span class="zname">منطقة ' + (i + 1) + '</span>' +
+         '<span class="zfee">' + zs[i].fee + '<em>ج.م</em></span>' +
+         '<button class="zact" data-e="' + i + '">تعديل</button>' +
+         '<button class="zact del" data-d="' + i + '">حذف</button></div>';
+  }
+  el.innerHTML = h;
+  el.querySelectorAll('[data-e]').forEach(b => b.onclick = () => {
+    const i = +b.dataset.e;
+    const v = prompt('سعر التوصيل (جنيه):', zs[i].fee);
+    const fee = parseInt(v, 10);
+    if (!isNaN(fee) && fee >= 0) { zs[i].fee = fee; persist(); renderZones(); }
+  });
+  el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => {
+    zs.splice(+b.dataset.d, 1);
+    persist();
+    renderZoneLayers();
+    renderZones();
+  });
+}
+function saveFee() {
+  const inp = $('feeInput');
+  const fee = parseInt(inp.value, 10);
+  if (isNaN(fee) || fee < 0) { toast('أدخل سعراً صحيحاً'); return; }
+  shop().zones.push({ fee: fee, points: draft.slice(), color: COLORS[shop().zones.length % COLORS.length] });
+  persist();
+  clearDraft();
+  ctxMode = null;
+  renderCtx();
+  renderZoneLayers();
+  renderZones();
+  toast('تم حفظ المنطقة');
+}
+
+/* ---------- context panel ---------- */
+function renderCtx() {
+  const el = $('ctx');
+  if (ctxMode === 'street' && picks.length) {
+    const title = picks.length > 1 ? picks.length + ' شوارع' : (picks[0].name || 'شارع بدون اسم');
+    const meta = pickBuildings.length ? pickBuildings.length + ' بيت' : 'داخل مناطق محفوظة';
+    el.innerHTML =
+      '<div class="ctx-head"><span class="ctx-title">' + esc(title) + '</span><span class="ctx-meta">' + meta + '</span></div>' +
+      '<button class="primary" id="toZoneBtn">تحويل لمنطقة</button>' +
+      '<div class="ctx-links">' +
+        '<button id="growBtn">توسيع</button>' +
+        '<button id="shrinkBtn">تضييق</button>' +
+        '<button id="undoPickBtn">حذف</button>' +
+        '<button id="addStreetBtn">شارع إضافي</button>' +
+        '<button id="hidePicksBtn">إخفاء</button>' +
+      '</div>';
+    el.style.display = 'block';
+    $('toZoneBtn').onclick = makeZoneFromPicks;
+    $('growBtn').onclick = () => adjustRadius(150);
+    $('shrinkBtn').onclick = () => adjustRadius(-75);
+    $('undoPickBtn').onclick = () => {
+      picks.pop();
+      if (!picks.length) { clearPicks(); return; }
+      rebuildPickLayers();
+      renderCtx();
+    };
+    $('addStreetBtn').onclick = () => { setMode('street'); toast('اضغط على الشارع الإضافي'); };
+    $('hidePicksBtn').onclick = clearPicks;
+  } else if (ctxMode === 'fee') {
+    el.innerHTML =
+      '<label class="fee" for="feeInput">سعر التوصيل (جنيه)</label>' +
+      '<div class="fee-row"><input id="feeInput" type="number" inputmode="numeric" min="0" placeholder="0">' +
+      '<button id="feeSaveBtn">حفظ</button></div>' +
+      '<div class="ctx-links"><button id="feeCancelBtn">إلغاء</button></div>';
+    el.style.display = 'block';
+    $('feeSaveBtn').onclick = saveFee;
+    $('feeCancelBtn').onclick = () => { clearDraft(); ctxMode = null; renderCtx(); };
+  } else if (ctxMode === 'draw') {
+    el.innerHTML =
+      '<div class="ctx-head"><span class="ctx-title">حدود المنطقة</span><span class="ctx-meta">' + draft.length + ' نقطة</span></div>' +
+      '<button class="primary" id="drawDoneBtn">إنهاء الرسم</button>' +
+      '<div class="ctx-links"><button id="drawUndoBtn">تراجع</button><button id="drawCancelBtn">إلغاء</button></div>';
+    el.style.display = 'block';
+    $('drawDoneBtn').onclick = () => {
+      if (draft.length < 3) { toast('تحتاج ٣ نقاط على الأقل'); return; }
+      draft = clipRingToZones(draft);
+      redrawDraft();
+      setMode(null);
+      ctxMode = 'fee';
+      renderCtx();
+      const inp = $('feeInput');
+      if (inp) inp.focus();
+    };
+    $('drawUndoBtn').onclick = () => { draft.pop(); redrawDraft(); renderCtx(); };
+    $('drawCancelBtn').onclick = () => { clearDraft(); setMode(null); ctxMode = null; renderCtx(); };
+  } else {
+    el.innerHTML = '';
+    el.style.display = 'none';
+  }
+}
+
+/* ---------- map interaction ---------- */
+map.on('click', async e => {
+  if (mode === 'street') {
+    try { await loadMapData(); } catch (err) { toast(err.message); return; }
+    const pick = { name: '', tap: [e.latlng.lat, e.latlng.lng], radius: 150, segs: [], ways: new Set() };
+    if (!computePickLines(pick)) { toast('لا يوجد شارع عند هذه النقطة'); return; }
+    picks.push(pick);
+    setMode(null);
+    rebuildPickLayers();
+    ctxMode = 'street';
+    renderCtx();
+    return;
+  }
+  if (mode === 'shop') {
+    setMode(null);
     if (pendingNewShop) {
       data.shops.push({ name: pendingNewShop, loc: [+e.latlng.lat.toFixed(6), +e.latlng.lng.toFixed(6)], zones: [] });
       data.current = data.shops.length - 1;
@@ -775,90 +911,41 @@ map.on('click', e => {
       loadShop();
       toast('تم حفظ المحل');
     } else {
-      setShopLoc(e.latlng);
-      $('hint').textContent = HINT_IDLE;
+      shop().loc = [+e.latlng.lat.toFixed(6), +e.latlng.lng.toFixed(6)];
+      shopMarker.setLatLng(shop().loc);
+      persist();
       toast('تم حفظ مكان المحل');
     }
     return;
   }
-  if (!drawing) return;
-  draft.push([+e.latlng.lat.toFixed(6), +e.latlng.lng.toFixed(6)]);
-  redrawDraft();
+  if (mode === 'draw') {
+    draft.push([+e.latlng.lat.toFixed(6), +e.latlng.lng.toFixed(6)]);
+    draftShape = 'line';
+    redrawDraft();
+    renderCtx();
+  }
 });
-
-drawBtn.onclick = () => { clearDraft(); feeBox.style.display = 'none'; setMode(true); };
-undoBtn.onclick = () => { draft.pop(); redrawDraft(); };
-cancelBtn.onclick = () => { clearDraft(); setMode(false); };
-doneBtn.onclick = () => {
-  if (draft.length < 3) { toast('تحتاج ٣ نقط على الأقل', false); return; }
-  setMode(false);
-  draft = clipRingToZones(draft);
-  redrawDraft();
-  feeBox.style.display = 'block';
-  feeInput.value = '';
-  feeInput.focus();
+$('segStreet').onclick = () => {
+  if (mode === 'street') { setMode(null); return; }
+  setMode('street');
+  toast('اضغط على الشارع');
 };
-shopBtn.onclick = () => {
-  settingShop = true;
-  pendingNewShop = null;
+$('segDraw').onclick = () => {
+  if (mode === 'draw') { setMode(null); ctxMode = null; clearDraft(); renderCtx(); return; }
+  clearPicks();
   clearDraft();
-  setMode(false);
-  feeBox.style.display = 'none';
-  $('hint').textContent = 'اضغط على موقع المحل على الخريطة.';
-  shopBtn.style.background = '#2e7d32';
+  setMode('draw');
+  ctxMode = 'draw';
+  renderCtx();
 };
+$('bldBtn').onclick = toggleBuildings;
+$('shopBtn').onclick = () => { setMode('shop'); pendingNewShop = null; toast('اضغط على مكان المحل'); };
 
-/* ---------- zones ---------- */
-let zoneLayers = [];
-function addZone(fee, latlngs) {
-  const color = COLORS[shop().zones.length % COLORS.length];
-  shop().zones.push({ fee, points: latlngs, color });
-  renderZoneLayers();
-  persist();
-}
-function renderZoneLayers() {
-  zoneLayers.forEach(l => map.removeLayer(l));
-  shop().zones.forEach((z, i) => { if (!z.color) z.color = COLORS[i % COLORS.length]; });
-  zoneLayers = shop().zones.map(z =>
-    L.polygon(z.points, { color: z.color, weight: 2.5, fillColor: z.color, fillOpacity: 0.22, interactive: false }).addTo(map));
-}
-$('feeSave').onclick = () => {
-  const fee = parseInt(feeInput.value, 10);
-  if (isNaN(fee) || fee < 0) { toast('أدخل سعراً صحيحاً', false); return; }
-  addZone(fee, draft.slice());
-  clearDraft();
-  feeBox.style.display = 'none';
-  renderZones();
-  toast('تم حفظ المنطقة');
-};
-function renderZones() {
-  const el = $('zones'), zs = shop().zones;
-  if (!zs.length) { el.innerHTML = ''; return; }
-  el.innerHTML = zs.map((z, i) =>
-    `<div class="zone-row">
-       <span class="zone-dot" style="background:${z.color}"></span>
-       <span class="name">منطقة ${i + 1} · ${z.fee} جنيه</span>
-       <button data-e="${i}">تعديل</button>
-       <button class="del" data-d="${i}">حذف</button>
-     </div>`).join('');
-  el.querySelectorAll('[data-e]').forEach(b => b.onclick = () => {
-    const i = +b.dataset.e;
-    const v = prompt(`سعر التوصيل لمنطقة ${i + 1}:`, zs[i].fee);
-    const fee = parseInt(v, 10);
-    if (!isNaN(fee) && fee >= 0) { zs[i].fee = fee; persist(); renderZones(); }
-  });
-  el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => {
-    zs.splice(+b.dataset.d, 1);
-    renderZoneLayers();
-    persist();
-    renderZones();
-  });
-}
-
-/* ---------- shops bar ---------- */
+/* ---------- shops ---------- */
 function loadShop() {
   const sel = $('shopSelect');
-  sel.innerHTML = data.shops.map((s, i) => `<option value="${i}" ${i === data.current ? 'selected' : ''}>${s.name}</option>`).join('');
+  sel.innerHTML = data.shops.map((s, i) =>
+    '<option value="' + i + '"' + (i === data.current ? ' selected' : '') + '>' + esc(s.name) + '</option>').join('');
   shopMarker.setLatLng(shop().loc);
   shopMarker.setTooltipContent(shop().name);
   renderZoneLayers();
@@ -866,20 +953,30 @@ function loadShop() {
   map.setView(shop().loc, 14);
   persist();
 }
-$('shopSelect').onchange = e => { data.current = +e.target.value; clearDraft(); setMode(false); feeBox.style.display = 'none'; loadShop(); };
+$('shopSelect').onchange = e => {
+  data.current = +e.target.value;
+  clearPicks();
+  clearDraft();
+  ctxMode = null;
+  renderCtx();
+  loadShop();
+};
+$('shopMore').onclick = () => {
+  const s = $('sheet');
+  s.style.display = s.style.display === 'block' ? 'none' : 'block';
+};
 $('renameBtn').onclick = () => {
+  $('sheet').style.display = 'none';
   const v = prompt('اسم المحل:', shop().name);
   if (v && v.trim()) { shop().name = v.trim(); persist(); loadShop(); }
 };
 $('newShopBtn').onclick = () => {
+  $('sheet').style.display = 'none';
   const v = prompt('اسم المحل الجديد:');
   if (!v || !v.trim()) return;
   pendingNewShop = v.trim();
-  settingShop = true;
-  clearDraft();
-  setMode(false);
-  feeBox.style.display = 'none';
-  $('hint').textContent = `اضغط على موقع «${pendingNewShop}» على الخريطة.`;
+  setMode('shop');
+  toast('اضغط على موقع المحل');
 };
 
 /* ---------- export ---------- */
@@ -891,9 +988,9 @@ function buildJSON() {
   });
 }
 function copyJSON() {
-  if (!shop().zones.length) { toast('ارسم منطقة أولاً', false); return null; }
+  if (!shop().zones.length) { toast('لا توجد مناطق بعد'); return null; }
   const json = buildJSON();
-  const done = () => toast('تم النسخ. أرسله في المحادثة.');
+  const done = () => toast('تم النسخ');
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(json).then(done).catch(() => fallbackCopy(json, done));
   } else fallbackCopy(json, done);
@@ -904,7 +1001,7 @@ function fallbackCopy(text, done) {
   ta.style.display = 'block';
   ta.value = text;
   ta.select();
-  try { document.execCommand('copy'); done(); } catch (e) { toast('انسخ النص يدوياً من المربع', false); }
+  try { document.execCommand('copy'); done(); } catch (e) { toast('انسخ النص من المربع'); }
   ta.style.display = 'none';
 }
 $('copyBtn').onclick = copyJSON;
@@ -913,7 +1010,9 @@ $('shareBtn').onclick = () => {
   if (json && navigator.share) navigator.share({ text: json }).catch(() => {});
 };
 
+/* ---------- init ---------- */
 loadShop();
+renderCtx();
 </script>
 </body>
 </html>

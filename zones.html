@@ -225,7 +225,7 @@ function redrawDraft() {
   draftMarkers.forEach(m => map.removeLayer(m));
   draftMarkers = [];
   if (draftShape === 'poly' && draft.length >= 3) {
-    draftLine = L.polygon(draft, { color: '#b57708', weight: 2, fillColor: '#b57708', fillOpacity: 0.16 }).addTo(map);
+    draftLine = L.polygon(draft, { color: '#b57708', weight: 2.5, fillColor: '#b57708', fillOpacity: 0.24 }).addTo(map);
     return;
   }
   draftMarkers = draft.map(p => L.circleMarker(p, { radius: 5, color: '#fff', weight: 2, fillColor: '#b57708', fillOpacity: 1 }).addTo(map));
@@ -415,7 +415,9 @@ function rebuildPickLayers() {
   pickLayers = pickLayers.concat(pickBuildings.map(w =>
     L.polygon(w, { color: '#5c3d0e', weight: 1, fillColor: '#e8a13c', fillOpacity: 0.55, interactive: false }).addTo(map)));
   const label = picks.length > 1 ? picks.length + ' شوارع' : (picks[0].name || 'شارع بدون اسم');
-  $('streetInfo').textContent = label + ' · ' + pickBuildings.length + ' مبنى';
+  $('streetInfo').textContent = pickBuildings.length
+    ? label + ' · ' + pickBuildings.length + ' مبنى'
+    : label + ' · كله داخل مناطق محفوظة';
   $('streetBox').style.display = picks.length ? 'block' : 'none';
   const all = [];
   picks.forEach(p => p.segs.forEach(s => all.push(...s)));
@@ -473,6 +475,7 @@ $('streetUndoBtn').onclick = () => {
 $('streetHideBtn').onclick = clearPicks;
 $('streetZoneBtn').onclick = () => {
   if (!picks.length) return;
+  if (!pickBuildings.length) { toast('كل مباني التحديد داخل مناطق محفوظة', false); return; }
   const segs = [];
   picks.forEach(p => p.segs.forEach(s => segs.push(s)));
   const ring = gridRing(pickBuildings, segs, { avoid: shop().zones.map(z => z.points), close: 2, eps: 4 });

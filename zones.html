@@ -29,7 +29,7 @@
   #feeBox, #streetBox { display: none; padding: 10px 12px; background: #1e1b17; border-top: 1px solid #2c2823; }
   #feeBox label, #streetInfo { font-size: 13.5px; display: block; margin-bottom: 8px; color: #d8cfc0; }
   #feeBox .row, #streetBox .row { display: flex; gap: 6px; flex-wrap: wrap; }
-  #streetBox .row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  #streetBox .row { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 6px; }
   #streetBox .row button { padding: 11px 2px; font-size: 13px; white-space: nowrap; }
   #streetBox .row.grid2s { grid-template-columns: 1fr 1fr; }
   #feeInput { flex: 1; font-size: 17px; padding: 10px; border-radius: 10px; border: 1px solid #3a352f; background: #161513; color: #efe9df; }
@@ -71,6 +71,7 @@
   <div class="row">
     <button id="streetGrowBtn">توسيع</button>
     <button id="streetShrinkBtn">تضييق</button>
+    <button id="streetUndoBtn">حذف</button>
     <button class="btn-muted" id="streetHideBtn">إخفاء</button>
   </div>
   <div class="row grid2s" style="margin-top:6px">
@@ -394,6 +395,12 @@ $('streetShrinkBtn').onclick = () => {
   if (p.radius <= 75) { toast('وصلت للحد الأدنى', false); return; }
   p.radius -= 75;
   computePickLines(p);
+  rebuildPickLayers();
+};
+$('streetUndoBtn').onclick = () => {
+  if (!picks.length) return;
+  picks.pop();
+  if (!picks.length) { clearPicks(); return; }
   rebuildPickLayers();
 };
 $('streetHideBtn').onclick = clearPicks;

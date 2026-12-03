@@ -240,7 +240,7 @@ $('streetZoneBtn').onclick = () => {
   if (!lastStreet) return;
   const pts = [];
   lastStreet.buildings.forEach(w => w.forEach(p => pts.push(p)));
-  lastStreet.streets.forEach(w => w.forEach(p => pts.push(p)));
+  lastStreet.streets.forEach(w => pts.push(...streetStrip(w, 40)));
   const hull = convexHull(pts);
   if (hull.length < 3) { toast('مش قادر أعمل منطقة من النقط دي', false); return; }
   clearStreet();
@@ -252,6 +252,22 @@ $('streetZoneBtn').onclick = () => {
   feeInput.focus();
   toast('رسمت المنطقة حوالين الشارع — راجعها واكتب السعر');
 };
+/* offset each street vertex ~m meters to both sides -> strip corners */
+function streetStrip(line, m) {
+  const dLat = m / 111320;
+  const pts = [];
+  for (let i = 0; i < line.length; i++) {
+    const a = line[Math.max(0, i - 1)], b = line[Math.min(line.length - 1, i + 1)];
+    const dx = b[1] - a[1], dy = b[0] - a[0];
+    const len = Math.hypot(dx, dy) || 1;
+    const px = -dy / len, py = dx / len; // perpendicular (lng, lat)
+    const p = line[i];
+    const dLng = dLat / Math.cos(p[0] * Math.PI / 180);
+    pts.push([p[0] + py * dLat, p[1] + px * dLng]);
+    pts.push([p[0] - py * dLat, p[1] - px * dLng]);
+  }
+  return pts;
+}
 /* Andrew monotone chain hull */
 function convexHull(pts) {
   const p = [...new Set(pts.map(q => q.join(',')))].map(s => s.split(',').map(Number));
@@ -300,9 +316,12 @@ map.on('click', async e => {
         L.polygon(w, { color: '#8a7a5c', weight: 0.6, fillColor: '#c8871e', fillOpacity: 0.4, interactive: false }).addTo(map)));
       lastStreet = { streets, buildings };
       const name = (res.elements.find(el => el.tags && el.tags.highway && el.tags.name) || {}).tags?.name;
-      $('streetInfo').textContent = (name ? `الشارع: ${name} — ` : '') + `${buildings.length} عمارة متسجلة على الشارع. اعملها منطقة بضغطة أو ارسم يدوي.`;
+      $('streetInfo').textContent = (name ? `الشارع: ${name} — ` : '') +
+        (buildings.length
+          ? `${buildings.length} عمارة متسجلة على الشارع. اعملها منطقة بضغطة أو ارسم يدوي.`
+          : 'البيوت مش مسجلة هنا على OpenStreetMap، بس تقدر تعمل شريط الشارع نفسه منطقة بضغطة.');
       $('streetBox').style.display = 'block';
-      if (!buildings.length) toast('الشارع اتحدد، بس مفيش بيوت مسجلة عليه', false, 3000);
+      if (!buildings.length) toast('الشارع اتحدد — مفيش بيوت مسجلة عليه، هنعمل شريط الشارع', true, 3000);
     } catch (err) {
       toast(err.message, false, 3500);
     }

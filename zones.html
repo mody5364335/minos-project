@@ -16,8 +16,8 @@
   #shopSelect { flex: 1; font-size: 15px; padding: 10px; border-radius: 10px; border: 1px solid #55483c; background: #14110f; color: #f5efe6; font-family: inherit; font-weight: 700; }
   #shopbar button { padding: 10px 12px; font-size: 13.5px; border-radius: 10px; background: #4a3d33; }
   #map { flex: 1; min-height: 280px; }
-  button { font-family: inherit; border: 0; border-radius: 12px; padding: 12px 16px; font-size: 15px; font-weight: 700; cursor: pointer; color: #fff; }
-  #bar { padding: 10px 12px; background: #1e1a17; border-top: 1px solid #3a322c; display: flex; flex-wrap: wrap; gap: 8px; }
+  button { font-family: inherit; border: 0; border-radius: 12px; padding: 12px 14px; font-size: 14.5px; font-weight: 700; cursor: pointer; color: #fff; }
+  #bar { padding: 8px 10px; background: #1e1a17; border-top: 1px solid #3a322c; display: flex; flex-wrap: wrap; gap: 6px; }
   .btn-draw { background: #c8871e; flex: 1; }
   .btn-done { background: #2e7d32; flex: 1; display: none; }
   .btn-undo { background: #6d5f52; display: none; }
@@ -49,7 +49,7 @@
 <body>
 <header>
   <h1>رسم مناطق التوصيل</h1>
-  <p>لكل محل مناطقه: اختار المحل أو ضيف جديد وحدد مكانه. «ارسم منطقة» وعلّم نقط حوالينها واكتب سعر التوصيل. «البيوت» يظهر العمارات المسجلة، و«شارع» تدوس على شارع فيتظلل وبيوته وتقدر تعمله منطقة بضغطة.</p>
+  <p>لكل محل مناطقه: اختار المحل أو ضيف جديد وحدد مكانه. «ارسم منطقة» وعلّم نقط حوالينها واكتب سعر التوصيل. «البيوت» يظهر العمارات، و«شارع» تدوس على شارع فيتظلل وبيوته وتقدر تعمله منطقة بضغطة.</p>
 </header>
 <div id="shopbar">
   <select id="shopSelect"></select>
@@ -90,12 +90,6 @@
 <script>
 const COLORS = ['#e6194b','#3cb44b','#4363d8','#f58231','#911eb4','#42d4f4','#f032e6','#bfef45','#469990','#9a6324'];
 const DEFAULT_LOC = [30.71521, 31.78868]; // Faqus
-const OVERPASS = [
-  'https://overpass-api.de/api/interpreter',
-  'https://overpass.private.coffee/api/interpreter',
-  'https://overpass.nchc.org.tw/api/interpreter',
-  'https://overpass.kumi.systems/api/interpreter'
-];
 const $ = id => document.getElementById(id);
 
 /* ---------- data: shops, each with name, loc, zones ---------- */
@@ -104,7 +98,6 @@ try {
   const d = JSON.parse(localStorage.getItem('minosTool') || 'null');
   if (d && Array.isArray(d.shops)) data = d;
 } catch (e) {}
-/* migrate the first version (single shop) */
 if (!data.shops.length) {
   let loc = DEFAULT_LOC, zones = [];
   try { const s = JSON.parse(localStorage.getItem('minosShop') || 'null'); if (Array.isArray(s) && s.length === 2) loc = s; } catch (e) {}
@@ -132,6 +125,53 @@ function setShopLoc(latlng) {
   persist();
 }
 shopMarker.on('dragend', () => { setShopLoc(shopMarker.getLatLng()); toast('اتحفظ مكان المحل ✅'); });
+
+/* ---------- local map data (fetched once from the repo, no live server) ---------- */
+let BUILDINGS = null;   // [[ [lat,lng], ... ], ...]
+let CENTROIDS = null;   // [[lat,lng], ...]
+let STREETS = null;     // [{name, type, pts:[[lat,lng],...]}, ...]
+let dataLoading = null;
+async function loadMapData() {
+  if (BUILDINGS && STREETS) return;
+  if (dataLoading) return dataLoading;
+  dataLoading = (async () => {
+    try {
+      const [b, s] = await Promise.all([
+        fetch('assets/faqus-buildings.json').then(r => { if (!r.ok) throw 0; return r.json(); }),
+        fetch('assets/faqus-streets.json').then(r => { if (!r.ok) throw 0; return r.json(); })
+      ]);
+      BUILDINGS = b;
+      CENTROIDS = b.map(poly => {
+        let la = 0, ln = 0;
+        poly.forEach(p => { la += p[0]; ln += p[1]; });
+        return [la / poly.length, ln / poly.length];
+      });
+      STREETS = s.streets;
+    } catch (e) {
+      dataLoading = null;
+      throw new Error('مش قادر أحمّل بيانات الخريطة — اتأكد من النت ودوس تاني');
+    }
+  })();
+  return dataLoading;
+}
+
+/* geo helpers (meters-ish, fine at this scale) */
+const LAT_M = 111320;
+const cosLat = lat => Math.cos(lat * Math.PI / 180);
+function distPointSeg(p, a, b) {
+  const cy = LAT_M, cx = LAT_M * cosLat(p[0]);
+  const px = p[1] * cx, py = p[0] * cy, ax = a[1] * cx, ay = a[0] * cy, bx = b[1] * cx, by = b[0] * cy;
+  const dx = bx - ax, dy = by - ay;
+  const l2 = dx * dx + dy * dy || 1e-9;
+  let t = ((px - ax) * dx + (py - ay) * dy) / l2;
+  t = Math.max(0, Math.min(1, t));
+  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+}
+const distToLine = (p, line) => {
+  let d = Infinity;
+  for (let i = 0; i < line.length - 1; i++) d = Math.min(d, distPointSeg(p, line[i], line[i + 1]));
+  return d;
+};
 
 /* ---------- state ---------- */
 let drawing = false, settingShop = false, pendingNewShop = null, streetMode = false;
@@ -173,21 +213,7 @@ function redrawDraft() {
   draftLine = draft.length > 1 ? L.polyline(draft, { color: '#c8871e', dashArray: '6 6', weight: 3 }).addTo(map) : null;
 }
 
-/* ---------- overpass ---------- */
-async function overpass(query) {
-  let lastErr = 'الشبكة بطيئة';
-  for (const ep of OVERPASS) {
-    try {
-      const r = await fetch(ep + '?data=' + encodeURIComponent(query), { signal: AbortSignal.timeout(25000) });
-      if (r.status === 200) return await r.json();
-      lastErr = r.status === 429 || r.status === 504 || r.status === 502 ? 'السيرفر مشغول' : 'خطأ ' + r.status;
-    } catch (e) { lastErr = 'مفيش اتصال بالسيرفر'; }
-  }
-  throw new Error(lastErr + ' — جرب تاني بعد شوية');
-}
-const wayLatLngs = el => (el.geometry || []).map(g => [g.lat, g.lon]);
-
-/* ---------- buildings in view ---------- */
+/* ---------- buildings in view (local dataset) ---------- */
 bldBtn.onclick = async () => {
   if (bldLayers.length) {
     bldLayers.forEach(l => map.removeLayer(l));
@@ -195,31 +221,37 @@ bldBtn.onclick = async () => {
     bldBtn.style.background = '#5a4a6e';
     return;
   }
-  const b = map.getBounds();
-  if (b.getNorth() - b.getSouth() > 0.045 || b.getEast() - b.getWest() > 0.045) {
-    toast('قرّب الخريطة أكتر الأول (زوّم على المنطقة)', false);
-    return;
-  }
   bldBtn.innerHTML = '<span class="spinner">⏳</span> بيحمّل...';
   try {
-    const q = `[out:json][timeout:25];(way["building"](${b.getSouth()},${b.getWest()},${b.getNorth()},${b.getEast()});relation["building"](${b.getSouth()},${b.getWest()},${b.getNorth()},${b.getEast()}););out geom 2000;`;
-    const res = await overpass(q);
-    const ways = (res.elements || []).filter(e => e.geometry && e.geometry.length >= 3);
-    if (!ways.length) { toast('مفيش بيوت مسجلة هنا على الخريطة', false); return; }
-    bldLayers = ways.map(w => L.polygon(wayLatLngs(w), {
+    await loadMapData();
+  } catch (e) {
+    bldBtn.innerHTML = '🏠 البيوت';
+    toast(e.message, false, 3500);
+    return;
+  }
+  bldBtn.innerHTML = '🏠 البيوت';
+  const b = map.getBounds();
+  let shown = 0;
+  for (let i = 0; i < BUILDINGS.length; i++) {
+    const c = CENTROIDS[i];
+    if (c[0] < b.getSouth() || c[0] > b.getNorth() || c[1] < b.getWest() || c[1] > b.getEast()) continue;
+    shown++;
+  }
+  if (shown > 3500) { toast(`في ${shown} عمارة هنا — قرّب الخريطة أكتر`, false, 3000); return; }
+  if (!shown) { toast('مفيش عمارات متسجلة في المنطقة دي من الخريطة', false, 3000); return; }
+  for (let i = 0; i < BUILDINGS.length; i++) {
+    const c = CENTROIDS[i];
+    if (c[0] < b.getSouth() || c[0] > b.getNorth() || c[1] < b.getWest() || c[1] > b.getEast()) continue;
+    bldLayers.push(L.polygon(BUILDINGS[i], {
       color: '#8a7a5c', weight: 0.6, fillColor: '#d9c9a3', fillOpacity: 0.45, interactive: false
     }).addTo(map));
-    bldBtn.style.background = '#2e7d32';
-    toast(`اتظللت ${ways.length} عمارة 🏠`);
-  } catch (e) {
-    toast(e.message, false, 3500);
-  } finally {
-    bldBtn.innerHTML = '🏠 البيوت';
   }
+  bldBtn.style.background = '#2e7d32';
+  toast(`اتظللت ${shown} عمارة 🏠`);
 };
 
-/* ---------- street pick ---------- */
-streetBtn.onclick = () => {
+/* ---------- street pick (local dataset) ---------- */
+streetBtn.onclick = async () => {
   clearStreet();
   streetMode = true;
   clearDraft();
@@ -227,6 +259,12 @@ streetBtn.onclick = () => {
   feeBox.style.display = 'none';
   streetBtn.style.background = '#2e7d32';
   $('hint').textContent = 'دوس على الشارع اللي عايزه.';
+  try { await loadMapData(); } catch (e) {
+    streetMode = false;
+    streetBtn.style.background = '#5a4a6e';
+    $('hint').textContent = HINT_IDLE;
+    toast(e.message, false, 3500);
+  }
 };
 function clearStreet() {
   streetLayers.forEach(l => map.removeLayer(l));
@@ -252,23 +290,21 @@ $('streetZoneBtn').onclick = () => {
   feeInput.focus();
   toast('رسمت المنطقة حوالين الشارع — راجعها واكتب السعر');
 };
-/* offset each street vertex ~m meters to both sides -> strip corners */
 function streetStrip(line, m) {
-  const dLat = m / 111320;
+  const dLat = m / LAT_M;
   const pts = [];
   for (let i = 0; i < line.length; i++) {
     const a = line[Math.max(0, i - 1)], b = line[Math.min(line.length - 1, i + 1)];
     const dx = b[1] - a[1], dy = b[0] - a[0];
     const len = Math.hypot(dx, dy) || 1;
-    const px = -dy / len, py = dx / len; // perpendicular (lng, lat)
+    const px = -dy / len, py = dx / len;
     const p = line[i];
-    const dLng = dLat / Math.cos(p[0] * Math.PI / 180);
+    const dLng = dLat / cosLat(p[0]);
     pts.push([p[0] + py * dLat, p[1] + px * dLng]);
     pts.push([p[0] - py * dLat, p[1] - px * dLng]);
   }
   return pts;
 }
-/* Andrew monotone chain hull */
 function convexHull(pts) {
   const p = [...new Set(pts.map(q => q.join(',')))].map(s => s.split(',').map(Number));
   if (p.length < 3) return p;
@@ -289,42 +325,42 @@ function convexHull(pts) {
 }
 
 /* ---------- map clicks ---------- */
-map.on('click', async e => {
+map.on('click', e => {
   if (streetMode) {
     streetMode = false;
     streetBtn.style.background = '#5a4a6e';
     $('hint').textContent = HINT_IDLE;
+    if (!STREETS) { toast('البيانات لسه بتحمّل، جرب تاني', false); return; }
     clearStreet();
-    toast('⏳ بدوّر على الشارع وبيوته...');
-    try {
-      const q = `[out:json][timeout:25];
-        way(around:35,${e.latlng.lat},${e.latlng.lng})[highway][!"area"]->.st;
-        .st out geom;
-        way["building"](around.st:45);
-        out geom 800;`;
-      const res = await overpass(q);
-      const streets = [], buildings = [];
-      (res.elements || []).forEach(el => {
-        if (!el.geometry || el.geometry.length < 2) return;
-        if (el.tags && el.tags.building) buildings.push(wayLatLngs(el));
-        else if (el.tags && el.tags.highway) streets.push(wayLatLngs(el));
-      });
-      if (!streets.length) { toast('ملقيتش شارع قريب من النقطة دي', false); return; }
-      streetLayers = streetLayers.concat(streets.map(w =>
-        L.polyline(w, { color: '#c8871e', weight: 6, opacity: 0.8, interactive: false }).addTo(map)));
-      streetLayers = streetLayers.concat(buildings.map(w =>
-        L.polygon(w, { color: '#8a7a5c', weight: 0.6, fillColor: '#c8871e', fillOpacity: 0.4, interactive: false }).addTo(map)));
-      lastStreet = { streets, buildings };
-      const name = (res.elements.find(el => el.tags && el.tags.highway && el.tags.name) || {}).tags?.name;
-      $('streetInfo').textContent = (name ? `الشارع: ${name} — ` : '') +
-        (buildings.length
-          ? `${buildings.length} عمارة متسجلة على الشارع. اعملها منطقة بضغطة أو ارسم يدوي.`
-          : 'البيوت مش مسجلة هنا على OpenStreetMap، بس تقدر تعمل شريط الشارع نفسه منطقة بضغطة.');
-      $('streetBox').style.display = 'block';
-      if (!buildings.length) toast('الشارع اتحدد — مفيش بيوت مسجلة عليه، هنعمل شريط الشارع', true, 3000);
-    } catch (err) {
-      toast(err.message, false, 3500);
+    const tap = [e.latlng.lat, e.latlng.lng];
+    /* nearest street */
+    let best = null, bestD = Infinity;
+    for (const s of STREETS) {
+      const d = distToLine(tap, s.pts);
+      if (d < bestD) { bestD = d; best = s; }
     }
+    if (!best || bestD > 70) { toast('ملقيتش شارع قريب من النقطة دي', false); return; }
+    /* same-named ways = the whole street */
+    const named = best.name !== '';
+    const picked = named ? STREETS.filter(s => s.name === best.name) : [best];
+    const lines = picked.map(s => s.pts);
+    /* buildings within 45m of the street */
+    const buildings = [];
+    for (let i = 0; i < BUILDINGS.length; i++) {
+      const c = CENTROIDS[i];
+      for (const line of lines) {
+        if (distToLine(c, line) <= 45) { buildings.push(BUILDINGS[i]); break; }
+      }
+    }
+    streetLayers = streetLayers.concat(lines.map(w =>
+      L.polyline(w, { color: '#c8871e', weight: 6, opacity: 0.8, interactive: false }).addTo(map)));
+    streetLayers = streetLayers.concat(buildings.map(w =>
+      L.polygon(w, { color: '#8a7a5c', weight: 0.6, fillColor: '#c8871e', fillOpacity: 0.4, interactive: false }).addTo(map)));
+    lastStreet = { streets: lines, buildings };
+    $('streetInfo').textContent = (named ? `الشارع: ${best.name} — ` : '') +
+      `${buildings.length} عمارة جنب الشارع. اعمله منطقة بضغطة أو ارسم يدوي.`;
+    $('streetBox').style.display = 'block';
+    map.fitBounds(L.featureGroup(streetLayers.filter(l => l instanceof L.Polyline && !(l instanceof L.Polygon))).getBounds().pad(0.4));
     return;
   }
   if (settingShop) {
@@ -381,7 +417,7 @@ function renderZoneLayers() {
   zoneLayers.forEach(l => map.removeLayer(l));
   shop().zones.forEach((z, i) => { if (!z.color) z.color = COLORS[i % COLORS.length]; });
   zoneLayers = shop().zones.map(z =>
-    L.polygon(z.points, { color: z.color, weight: 3, fillColor: z.color, fillOpacity: 0.25 }).addTo(map));
+    L.polygon(z.points, { color: z.color, weight: 3, fillColor: z.color, fillOpacity: 0.25, interactive: false }).addTo(map));
 }
 $('feeSave').onclick = () => {
   const fee = parseInt(feeInput.value, 10);

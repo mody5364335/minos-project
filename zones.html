@@ -16,17 +16,22 @@
   #shopbar button { padding: 9px 12px; font-size: 13px; border-radius: 10px; background: #211e1a; border: 1px solid #3a352f; color: #d8cfc0; }
   #map { flex: 1; min-height: 280px; border-top: 1px solid #2c2823; border-bottom: 1px solid #2c2823; }
   button { font-family: inherit; border: 0; border-radius: 10px; padding: 11px 13px; font-size: 14px; font-weight: 600; cursor: pointer; color: #efe9df; background: #2a2621; }
-  #bar { padding: 8px 10px; display: flex; flex-wrap: wrap; gap: 6px; }
-  .btn-primary { background: #b57708; flex: 1; }
-  .btn-accent { background: #31588c; flex: 1; }
-  #bar button:not(.btn-primary):not(.btn-accent) { flex: 1; }
-  .btn-done { background: #2e7d32; display: none; flex: 1; }
-  .btn-undo { display: none; }
-  .btn-cancel { background: #6e2f24; display: none; }
+  #bar { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 6px; }
+  #bar button { padding: 12px 6px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .grid3 button { font-size: 13px; padding: 12px 2px; }
+  .btn-primary { background: #b57708; }
+  .btn-accent { background: #31588c; }
+  .btn-done { background: #2e7d32; display: none; }
+  #drawRow { display: none; }
+  .btn-cancel { background: #6e2f24; }
   #feeBox, #streetBox { display: none; padding: 10px 12px; background: #1e1b17; border-top: 1px solid #2c2823; }
   #feeBox label, #streetInfo { font-size: 13.5px; display: block; margin-bottom: 8px; color: #d8cfc0; }
   #feeBox .row, #streetBox .row { display: flex; gap: 6px; flex-wrap: wrap; }
-  #streetBox .row button { flex: 1; padding: 10px 8px; font-size: 13px; }
+  #streetBox .row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  #streetBox .row button { padding: 11px 2px; font-size: 13px; white-space: nowrap; }
+  #streetBox .row.grid2s { grid-template-columns: 1fr 1fr; }
   #feeInput { flex: 1; font-size: 17px; padding: 10px; border-radius: 10px; border: 1px solid #3a352f; background: #161513; color: #efe9df; }
   .btn-save { background: #2e7d32; }
   .btn-make { background: #2e7d32; }
@@ -66,22 +71,30 @@
   <div class="row">
     <button id="streetGrowBtn">توسيع</button>
     <button id="streetShrinkBtn">تضييق</button>
+    <button class="btn-muted" id="streetHideBtn">إخفاء</button>
+  </div>
+  <div class="row grid2s" style="margin-top:6px">
     <button id="streetAddBtn">شارع إضافي</button>
     <button class="btn-make" id="streetZoneBtn">تحويل لمنطقة</button>
-    <button class="btn-muted" id="streetHideBtn">إخفاء</button>
   </div>
 </div>
 <div id="zones"></div>
 <div id="bar">
   <button class="btn-primary" id="drawBtn">رسم منطقة</button>
   <button class="btn-done" id="doneBtn">إنهاء الرسم</button>
-  <button class="btn-undo" id="undoBtn">تراجع</button>
-  <button class="btn-cancel" id="cancelBtn">إلغاء</button>
-  <button id="streetBtn">تحديد شارع</button>
-  <button id="bldBtn">المباني</button>
-  <button id="shopBtn">مكان المحل</button>
-  <button class="btn-accent" id="copyBtn">نسخ النطاقات</button>
-  <button id="shareBtn">مشاركة</button>
+  <div class="grid3" id="row2">
+    <button id="streetBtn">تحديد شارع</button>
+    <button id="bldBtn">المباني</button>
+    <button id="shopBtn">مكان المحل</button>
+  </div>
+  <div class="grid2" id="row3">
+    <button class="btn-accent" id="copyBtn">نسخ النطاقات</button>
+    <button id="shareBtn">مشاركة</button>
+  </div>
+  <div class="grid2" id="drawRow">
+    <button id="undoBtn">تراجع</button>
+    <button class="btn-cancel" id="cancelBtn">إلغاء</button>
+  </div>
 </div>
 <div id="toast"></div>
 <textarea id="out"></textarea>
@@ -193,8 +206,9 @@ function setMode(d) {
   drawing = d;
   drawBtn.style.display = d ? 'none' : 'block';
   doneBtn.style.display = d ? 'block' : 'none';
-  undoBtn.style.display = d ? 'block' : 'none';
-  cancelBtn.style.display = d ? 'block' : 'none';
+  $('row2').style.display = d ? 'none' : 'grid';
+  $('row3').style.display = d ? 'none' : 'grid';
+  $('drawRow').style.display = d ? 'grid' : 'none';
   $('hint').textContent = d ? 'اضغط على الخريطة لإضافة نقط الحدود، ثم «إنهاء الرسم».' : HINT_IDLE;
   map.dragging[d ? 'disable' : 'enable']();
 }

@@ -349,6 +349,9 @@ function rebuildPickLayers() {
   const label = picks.length > 1 ? picks.length + ' شوارع' : (picks[0].name || 'شارع بدون اسم');
   $('streetInfo').textContent = label + ' · ' + pickBuildings.length + ' مبنى';
   $('streetBox').style.display = picks.length ? 'block' : 'none';
+  const all = [];
+  picks.forEach(p => p.segs.forEach(s => all.push(...s)));
+  if (all.length > 1) map.fitBounds(L.latLngBounds(all), { padding: [45, 45], maxZoom: 18 });
 }
 function clearPicks() {
   picks = [];
@@ -404,6 +407,7 @@ $('streetZoneBtn').onclick = () => {
   clearPicks();
   draft = hull;
   redrawDraft();
+  map.fitBounds(L.latLngBounds(hull), { padding: [35, 35], maxZoom: 18 });
   doneBtn.style.display = 'none';
   feeBox.style.display = 'block';
   feeInput.value = '';

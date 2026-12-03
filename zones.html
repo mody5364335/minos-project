@@ -724,13 +724,15 @@ function gridRing(bldPolys, segs, opts) {
   if (k > 0) m = erodeGrid(dilateGrid(m, W, H, k), W, H, k);
   const avoid = opts.avoid || [];
   if (avoid.length) {
+    const bad = new Uint8Array(W * H);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      if (!m[y * W + x]) continue;
       const lat = minLat + (y + 0.5) * cellLat, lng = minLng + (x + 0.5) * cellLng;
       for (let ai = 0; ai < avoid.length; ai++) {
-        if (pointInRing(lat, lng, avoid[ai])) { m[y * W + x] = 0; break; }
+        if (pointInRing(lat, lng, avoid[ai])) { bad[y * W + x] = 1; break; }
       }
     }
+    const badD = dilateGrid(bad, W, H, 1);
+    for (let i = 0; i < W * H; i++) if (badD[i]) m[i] = 0;
   }
   m = connectClusters(m, W, H);
   const rings = traceRings(m, W, H);

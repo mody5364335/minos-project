@@ -295,8 +295,13 @@ async function toggleBuildings() {
   bldOn = true;
   $('bldBtn').classList.add('on');
   /* zoom in until the visible houses fit the cap, so the layer never comes up empty */
-  let guard = 0;
-  while (buildingsInView().length > MAX_BLD && map.getZoom() < 19 && guard++ < 6) map.setZoom(map.getZoom() + 1);
+  for (let i = 0; i < 6 && map.getZoom() < 19; i++) {
+    await new Promise(r => setTimeout(r, 0));
+    if (buildingsInView().length <= MAX_BLD) break;
+    map.setZoom(map.getZoom() + 1);
+    await new Promise(r => setTimeout(r, 160));
+  }
+  await new Promise(r => setTimeout(r, 160));
   renderBuildings(false);
 }
 let bldTimer = null;

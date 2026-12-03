@@ -20,6 +20,7 @@
   .btn-undo { background: #6d5f52; display: none; }
   .btn-cancel { background: #8a3b2e; display: none; }
   .btn-copy { background: #2e5f8a; flex: 1; }
+  .btn-shop { background: #4a3d33; flex: 1; }
   .btn-share { background: #4a3d33; }
   #feeBox { display: none; padding: 12px; background: #262019; border-top: 1px solid #3a322c; }
   #feeBox label { font-size: 14px; display: block; margin-bottom: 8px; }
@@ -56,6 +57,7 @@
   <button class="btn-done" id="doneBtn">✅ خلصت الرسمة</button>
   <button class="btn-undo" id="undoBtn">↩️ تراجع</button>
   <button class="btn-cancel" id="cancelBtn">✖️ إلغاء</button>
+  <button class="btn-shop" id="shopBtn">📍 حدد مكان المحل</button>
   <button class="btn-copy" id="copyBtn">📋 انسخ النطاقات</button>
   <button class="btn-share" id="shareBtn">📤 مشاركة</button>
 </div>
@@ -63,17 +65,35 @@
 <textarea id="out"></textarea>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-const SHOP = [30.71521, 31.78868]; // Kafr El-Adawy Rd, Faqus
+let shop = [30.71521, 31.78868]; // default guess; user sets the real spot
+try { const s = JSON.parse(localStorage.getItem('minosShop') || 'null'); if (Array.isArray(s) && s.length === 2) shop = s; } catch (e) {}
 const COLORS = ['#e6194b','#3cb44b','#4363d8','#f58231','#911eb4','#42d4f4','#f032e6','#bfef45','#469990','#9a6324'];
 
-const map = L.map('map', { zoomControl: true }).setView(SHOP, 13);
+const map = L.map('map', { zoomControl: true }).setView(shop, 13);
 const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' });
 const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Esri' });
 sat.addTo(map);
 L.control.layers({ 'قمر صناعي': sat, 'شوارع': osm }).addTo(map);
 
-L.circleMarker(SHOP, { radius: 9, color: '#fff', weight: 2, fillColor: '#d00000', fillOpacity: 1 })
-  .addTo(map).bindTooltip('📍 المحل', { permanent: true, direction: 'top', offset: [0, -10] });
+const shopMarker = L.marker(shop, { draggable: true }).addTo(map)
+  .bindTooltip('📍 المحل — لو المكان غلط: دوس «حدد مكان المحل» تحت وبعدين دوس على الخريطة', { permanent: true, direction: 'top', offset: [0, -10] });
+function setShop(latlng) {
+  shop = [+latlng.lat.toFixed(6), +latlng.lng.toFixed(6)];
+  shopMarker.setLatLng(shop);
+  try { localStorage.setItem('minosShop', JSON.stringify(shop)); } catch (e) {}
+}
+shopMarker.on('dragend', () => setShop(shopMarker.getLatLng()));
+
+let settingShop = false;
+const shopBtn = document.getElementById('shopBtn');
+shopBtn.onclick = () => {
+  settingShop = true;
+  clearDraft();
+  setMode(false);
+  feeBox.style.display = 'none';
+  document.getElementById('hint').textContent = 'دوس على الخريطة في مكان المحل الصح.';
+  shopBtn.style.background = '#2e7d32';
+};
 
 let zones = [];       // { fee, latlngs, layer }
 let drawing = false;
@@ -119,6 +139,14 @@ function redrawDraft() {
 }
 
 map.on('click', e => {
+  if (settingShop) {
+    settingShop = false;
+    setShop(e.latlng);
+    shopBtn.style.background = '#4a3d33';
+    document.getElementById('hint').textContent = 'اتحفظ مكان المحل ✅';
+    toast('اتحفظ مكان المحل ✅');
+    return;
+  }
   if (!drawing) return;
   draft.push([+e.latlng.lat.toFixed(6), +e.latlng.lng.toFixed(6)]);
   redrawDraft();
@@ -192,7 +220,7 @@ function renderZones() {
 
 function buildJSON() {
   return JSON.stringify({
-    shop: [+SHOP[0].toFixed(5), +SHOP[1].toFixed(5)],
+    shop: [+shop[0].toFixed(5), +shop[1].toFixed(5)],
     zones: zones.map(z => ({
       fee: z.fee,
       points: z.latlngs.map(p => [+p[0].toFixed(5), +p[1].toFixed(5)])

@@ -568,6 +568,7 @@ function gridRing(bldPolys, segs, opts) {
   const k = opts.close == null ? 2 : opts.close;
   if (k > 0) m = erodeGrid(dilateGrid(m, W, H, k), W, H, k);
   const avoid = opts.avoid || [];
+  let badD = null;
   if (avoid.length) {
     const bad = new Uint8Array(W * H);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -576,10 +577,22 @@ function gridRing(bldPolys, segs, opts) {
         if (pointInRing(lat, lng, avoid[ai])) { bad[y * W + x] = 1; break; }
       }
     }
-    const badD = dilateGrid(bad, W, H, 1);
+    badD = dilateGrid(bad, W, H, 1);
     for (let i = 0; i < W * H; i++) if (badD[i]) m[i] = 0;
   }
   m = connectClusters(m, W, H);
+  if (badD) {
+    /* a bridge between clusters must never cut through a saved zone */
+    for (let i = 0; i < W * H; i++) if (badD[i]) m[i] = 0;
+    const res = labelComponents(m, W, H);
+    if (res.n > 1) {
+      const counts = new Array(res.n).fill(0);
+      for (let i = 0; i < W * H; i++) if (m[i]) counts[res.lab[i]]++;
+      let best = 0;
+      for (let c = 1; c < res.n; c++) if (counts[c] > counts[best]) best = c;
+      for (let i = 0; i < W * H; i++) if (m[i] && res.lab[i] !== best) m[i] = 0;
+    }
+  }
   const rings = traceRings(m, W, H);
   if (!rings.length) return null;
   rings.sort((a, b) => Math.abs(ringArea(b)) - Math.abs(ringArea(a)));
@@ -725,8 +738,8 @@ function rebuildPickLayers() {
     if (!ns || !selWays.has(ns.w)) continue;
     pickBuildings.push(BUILDINGS[i]);
     poly.push(L.polygon(BUILDINGS[i], {
-      renderer: pickRenderer, color: '#5a3208', weight: 1.2,
-      fillColor: '#e0902c', fillOpacity: 0.75, interactive: false
+      renderer: pickRenderer, color: '#7c2d12', weight: 1.2,
+      fillColor: '#c2410c', fillOpacity: 0.8, interactive: false
     }));
   }
   pickLayers = pickLayers.concat(poly);
@@ -790,7 +803,7 @@ function renderZoneLayers() {
   zs.forEach((z, i) => { if (!z.color) z.color = COLORS[i % COLORS.length]; });
   zoneLayers = zs.map(z => L.polygon(z.points, {
     renderer: zoneRenderer, color: z.color, weight: 2.5,
-    fillColor: z.color, fillOpacity: 0.2, interactive: false
+    fillColor: z.color, fillOpacity: 0.26, interactive: false
   }).addTo(map));
 }
 function renderZones() {

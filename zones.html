@@ -260,23 +260,74 @@ bldBtn.onclick = async () => {
 };
 
 /* ---------- street picking (bounded, mergeable) ---------- */
-function computePickLines(pick) {
-  /* nearest street to the tap, then bounded selection around it */
-  let best = -1, bestD = Infinity;
-  for (let i = 0; i < STREETS.length; i++) {
-    const d = distToLine(pick.tap, STREETS[i].pts);
-    if (d < bestD) { bestD = d; best = i; }
+function projectOnLine(p, line) {
+  const cy = LAT_M, cx = LAT_M * cosLat(p[0]);
+  const px = p[1] * cx, py = p[0] * cy;
+  let best = { dist: Infinity, along: 0, seg: 0, t: 0 };
+  let acc = 0;
+  for (let i = 0; i < line.length - 1; i++) {
+    const a = line[i], b = line[i + 1];
+    const ax = a[1] * cx, ay = a[0] * cy, bx = b[1] * cx, by = b[0] * cy;
+    const dx = bx - ax, dy = by - ay;
+    const len = Math.hypot(dx, dy) || 1e-9;
+    let t = ((px - ax) * dx + (py - ay) * dy) / (len * len);
+    t = Math.max(0, Math.min(1, t));
+    const d = Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+    if (d < best.dist) best = { dist: d, along: acc + t * len, seg: i, t };
+    acc += len;
   }
-  if (best < 0 || bestD > 70) return null;
-  const name = STREETS[best].name;
-  pick.name = name;
-  const lines = [];
+  return best;
+}
+/* keep only the part of a way within +-L metres along the street from the tap */
+function clipLine(line, p, L) {
+  const pr = projectOnLine(p, line);
+  if (pr.dist > L) return null;
+  const start = Math.max(0, pr.along - L), end = pr.along + L;
+  const cy = LAT_M, cx = LAT_M * cosLat(p[0]);
+  const ptAt = (i, t) => [line[i][0] + (line[i + 1][0] - line[i][0]) * t,
+                          line[i][1] + (line[i + 1][1] - line[i][1]) * t];
+  const out = [];
+  let acc = 0, started = false;
+  for (let i = 0; i < line.length - 1; i++) {
+    const a = line[i], b = line[i + 1];
+    const segLen = Math.hypot((b[1] - a[1]) * cx, (b[0] - a[0]) * cy) || 1e-9;
+    const s0 = acc, s1 = acc + segLen;
+    acc = s1;
+    if (s1 <= start || s0 >= end) continue;
+    const t0 = Math.max(0, (start - s0) / segLen), t1 = Math.min(1, (end - s0) / segLen);
+    if (t1 <= t0) continue;
+    if (!started) { out.push(ptAt(i, t0)); started = true; }
+    out.push(t1 < 1 ? ptAt(i, t1) : b);
+  }
+  return out.length >= 2 ? out : null;
+}
+function computePickLines(pick) {
+  /* nearest street to the tap, then a bounded stretch of it around the tap */
+  let bestAny = -1, bestAnyD = Infinity, bestNamed = -1, bestNamedD = Infinity;
   for (let i = 0; i < STREETS.length; i++) {
     const s = STREETS[i];
-    if (name && s.name !== name) continue;
-    if (distToLine(pick.tap, s.pts) <= pick.radius) lines.push(i);
+    const d = distToLine(pick.tap, s.pts);
+    if (d < bestAnyD) { bestAnyD = d; bestAny = i; }
+    if (s.name && d < bestNamedD) { bestNamedD = d; bestNamed = i; }
   }
-  pick.lines = lines;
+  if (bestAny < 0 || bestAnyD > 70) return null;
+  /* an unnamed alley right next to a named street: prefer the named street */
+  let idx = bestAny;
+  if (!STREETS[bestAny].name && bestNamed >= 0 && bestNamedD <= 40) idx = bestNamed;
+  pick.name = STREETS[idx].name;
+  const segs = [];
+  if (pick.name) {
+    for (let i = 0; i < STREETS.length; i++) {
+      if (STREETS[i].name !== pick.name) continue;
+      const cl = clipLine(STREETS[i].pts, pick.tap, pick.radius);
+      if (cl) segs.push(cl);
+    }
+  } else {
+    const cl = clipLine(STREETS[idx].pts, pick.tap, pick.radius);
+    if (cl) segs.push(cl);
+  }
+  if (!segs.length) return null;
+  pick.segs = segs;
   return pick;
 }
 function rebuildPickLayers() {
@@ -284,7 +335,7 @@ function rebuildPickLayers() {
   pickLayers = [];
   pickBuildings = [];
   const allLines = [];
-  picks.forEach(p => p.lines.forEach(i => allLines.push(STREETS[i].pts)));
+  picks.forEach(p => p.segs.forEach(s => allLines.push(s)));
   pickLayers = pickLayers.concat(allLines.map(w =>
     L.polyline(w, { color: '#e8a13c', weight: 5, opacity: 0.85, interactive: false }).addTo(map)));
   for (let i = 0; i < BUILDINGS.length; i++) {
@@ -295,8 +346,7 @@ function rebuildPickLayers() {
   }
   pickLayers = pickLayers.concat(pickBuildings.map(w =>
     L.polygon(w, { color: '#5c3d0e', weight: 1, fillColor: '#e8a13c', fillOpacity: 0.55, interactive: false }).addTo(map)));
-  const names = [...new Set(picks.map(p => p.name).filter(n => n))];
-  const label = names.length === 1 ? names[0] : (names.length > 1 ? names.length + ' شوارع' : 'شارع بدون اسم');
+  const label = picks.length > 1 ? picks.length + ' شوارع' : (picks[0].name || 'شارع بدون اسم');
   $('streetInfo').textContent = label + ' · ' + pickBuildings.length + ' مبنى';
   $('streetBox').style.display = picks.length ? 'block' : 'none';
 }
@@ -348,7 +398,7 @@ $('streetZoneBtn').onclick = () => {
   if (!picks.length) return;
   const pts = [];
   pickBuildings.forEach(w => w.forEach(p => pts.push(p)));
-  picks.forEach(pick => pick.lines.forEach(i => pts.push(...streetStrip(STREETS[i].pts, 40))));
+  picks.forEach(pick => pick.segs.forEach(s => pts.push(...streetStrip(s, 40))));
   const hull = convexHull(pts);
   if (hull.length < 3) { toast('لا يمكن تكوين منطقة من هذا التحديد', false); return; }
   clearPicks();
@@ -400,7 +450,7 @@ map.on('click', e => {
     streetMode = false;
     streetBtn.style.background = '';
     $('hint').textContent = HINT_IDLE;
-    const pick = { name: '', tap: [e.latlng.lat, e.latlng.lng], radius: 150, lines: [] };
+    const pick = { name: '', tap: [e.latlng.lat, e.latlng.lng], radius: 150, segs: [] };
     if (!computePickLines(pick)) { toast('لا يوجد شارع قريب من هذه النقطة', false); return; }
     picks.push(pick);
     rebuildPickLayers();

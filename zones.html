@@ -23,27 +23,33 @@
   .btn-undo { background: #6d5f52; display: none; }
   .btn-cancel { background: #8a3b2e; display: none; }
   .btn-shop { background: #4a3d33; flex: 1; }
+  .btn-bld { background: #5a4a6e; flex: 1; }
+  .btn-street { background: #5a4a6e; flex: 1; }
   .btn-copy { background: #2e5f8a; flex: 1; }
   .btn-share { background: #4a3d33; }
-  #feeBox { display: none; padding: 12px; background: #262019; border-top: 1px solid #3a322c; }
-  #feeBox label { font-size: 14px; display: block; margin-bottom: 8px; }
-  #feeBox .row { display: flex; gap: 8px; }
+  #feeBox, #streetBox { display: none; padding: 12px; background: #262019; border-top: 1px solid #3a322c; }
+  #feeBox label, #streetBox .lbl { font-size: 14px; display: block; margin-bottom: 8px; }
+  #feeBox .row, #streetBox .row { display: flex; gap: 8px; }
   #feeInput { flex: 1; font-size: 18px; padding: 10px; border-radius: 10px; border: 1px solid #55483c; background: #14110f; color: #f5efe6; }
+  .btn-zone { background: #2e7d32; flex: 1; }
+  .btn-hide { background: #6d5f52; }
   #zones { max-height: 130px; overflow-y: auto; padding: 6px 12px; background: #181410; border-top: 1px solid #3a322c; }
   .zone-row { display: flex; align-items: center; gap: 8px; padding: 7px 4px; font-size: 14.5px; border-bottom: 1px solid #2a231d; }
   .zone-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
   .zone-row span.name { flex: 1; }
   .zone-row button { padding: 6px 10px; font-size: 13px; border-radius: 8px; background: #4a3d33; }
   .zone-row button.del { background: #8a3b2e; }
-  #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #2e7d32; color: #fff; padding: 12px 22px; border-radius: 12px; font-size: 15px; font-weight: 700; display: none; z-index: 9999; }
+  #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #2e7d32; color: #fff; padding: 12px 22px; border-radius: 12px; font-size: 15px; font-weight: 700; display: none; z-index: 9999; max-width: 88vw; text-align: center; }
   #out { display: none; }
   .hint { font-size: 12px; color: #a89880; padding: 6px 12px; background: #1e1a17; }
+  .spinner { display: inline-block; animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
 </style>
 </head>
 <body>
 <header>
   <h1>رسم مناطق التوصيل</h1>
-  <p>لكل محل مناطقه: اختار المحل أو ضيف جديد، حدد مكانه على الخريطة، وبعدين «ارسم منطقة» وعلّم نقط حوالينها واكتب سعر التوصيل. في الآخر «انسخ النطاقات» وابعتلي النص.</p>
+  <p>لكل محل مناطقه: اختار المحل أو ضيف جديد وحدد مكانه. «ارسم منطقة» وعلّم نقط حوالينها واكتب سعر التوصيل. «البيوت» يظهر العمارات المسجلة، و«شارع» تدوس على شارع فيتظلل وبيوته وتقدر تعمله منطقة بضغطة.</p>
 </header>
 <div id="shopbar">
   <select id="shopSelect"></select>
@@ -59,6 +65,13 @@
     <button class="btn-done" id="feeSave" style="display:block">حفظ المنطقة</button>
   </div>
 </div>
+<div id="streetBox">
+  <span class="lbl" id="streetInfo"></span>
+  <div class="row">
+    <button class="btn-zone" id="streetZoneBtn">✅ اعمل الشارع ده منطقة</button>
+    <button class="btn-hide" id="streetHideBtn">إخفاء</button>
+  </div>
+</div>
 <div id="zones"></div>
 <div id="bar">
   <button class="btn-draw" id="drawBtn">✏️ ارسم منطقة</button>
@@ -66,6 +79,8 @@
   <button class="btn-undo" id="undoBtn">↩️ تراجع</button>
   <button class="btn-cancel" id="cancelBtn">✖️ إلغاء</button>
   <button class="btn-shop" id="shopBtn">📍 حدد مكان المحل</button>
+  <button class="btn-bld" id="bldBtn">🏠 البيوت</button>
+  <button class="btn-street" id="streetBtn">🛣️ شارع</button>
   <button class="btn-copy" id="copyBtn">📋 انسخ النطاقات</button>
   <button class="btn-share" id="shareBtn">📤 مشاركة</button>
 </div>
@@ -75,6 +90,12 @@
 <script>
 const COLORS = ['#e6194b','#3cb44b','#4363d8','#f58231','#911eb4','#42d4f4','#f032e6','#bfef45','#469990','#9a6324'];
 const DEFAULT_LOC = [30.71521, 31.78868]; // Faqus
+const OVERPASS = [
+  'https://overpass-api.de/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter',
+  'https://overpass.nchc.org.tw/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter'
+];
 const $ = id => document.getElementById(id);
 
 /* ---------- data: shops, each with name, loc, zones ---------- */
@@ -112,19 +133,21 @@ function setShopLoc(latlng) {
 }
 shopMarker.on('dragend', () => { setShopLoc(shopMarker.getLatLng()); toast('اتحفظ مكان المحل ✅'); });
 
-/* ---------- drawing state ---------- */
-let drawing = false, settingShop = false, pendingNewShop = null;
+/* ---------- state ---------- */
+let drawing = false, settingShop = false, pendingNewShop = null, streetMode = false;
 let draft = [], draftLine = null, draftMarkers = [];
+let bldLayers = [], streetLayers = [], lastStreet = null;
 const drawBtn = $('drawBtn'), doneBtn = $('doneBtn'), undoBtn = $('undoBtn'),
       cancelBtn = $('cancelBtn'), feeBox = $('feeBox'), feeInput = $('feeInput'),
-      shopBtn = $('shopBtn');
+      shopBtn = $('shopBtn'), bldBtn = $('bldBtn'), streetBtn = $('streetBtn');
 
-function toast(msg, ok = true) {
+function toast(msg, ok = true, ms = 2400) {
   const t = $('toast');
   t.textContent = msg;
   t.style.background = ok ? '#2e7d32' : '#8a3b2e';
   t.style.display = 'block';
-  setTimeout(() => t.style.display = 'none', 2200);
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.style.display = 'none', ms);
 }
 const HINT_IDLE = 'علامة 📍 هي مكان المحل. تقدر تسحبها أو تدوس «حدد مكان المحل» وتدوس على الخريطة.';
 
@@ -150,7 +173,141 @@ function redrawDraft() {
   draftLine = draft.length > 1 ? L.polyline(draft, { color: '#c8871e', dashArray: '6 6', weight: 3 }).addTo(map) : null;
 }
 
-map.on('click', e => {
+/* ---------- overpass ---------- */
+async function overpass(query) {
+  let lastErr = 'الشبكة بطيئة';
+  for (const ep of OVERPASS) {
+    try {
+      const r = await fetch(ep + '?data=' + encodeURIComponent(query), { signal: AbortSignal.timeout(25000) });
+      if (r.status === 200) return await r.json();
+      lastErr = r.status === 429 || r.status === 504 || r.status === 502 ? 'السيرفر مشغول' : 'خطأ ' + r.status;
+    } catch (e) { lastErr = 'مفيش اتصال بالسيرفر'; }
+  }
+  throw new Error(lastErr + ' — جرب تاني بعد شوية');
+}
+const wayLatLngs = el => (el.geometry || []).map(g => [g.lat, g.lon]);
+
+/* ---------- buildings in view ---------- */
+bldBtn.onclick = async () => {
+  if (bldLayers.length) {
+    bldLayers.forEach(l => map.removeLayer(l));
+    bldLayers = [];
+    bldBtn.style.background = '#5a4a6e';
+    return;
+  }
+  const b = map.getBounds();
+  if (b.getNorth() - b.getSouth() > 0.045 || b.getEast() - b.getWest() > 0.045) {
+    toast('قرّب الخريطة أكتر الأول (زوّم على المنطقة)', false);
+    return;
+  }
+  bldBtn.innerHTML = '<span class="spinner">⏳</span> بيحمّل...';
+  try {
+    const q = `[out:json][timeout:25];(way["building"](${b.getSouth()},${b.getWest()},${b.getNorth()},${b.getEast()});relation["building"](${b.getSouth()},${b.getWest()},${b.getNorth()},${b.getEast()}););out geom 2000;`;
+    const res = await overpass(q);
+    const ways = (res.elements || []).filter(e => e.geometry && e.geometry.length >= 3);
+    if (!ways.length) { toast('مفيش بيوت مسجلة هنا على الخريطة', false); return; }
+    bldLayers = ways.map(w => L.polygon(wayLatLngs(w), {
+      color: '#8a7a5c', weight: 0.6, fillColor: '#d9c9a3', fillOpacity: 0.45, interactive: false
+    }).addTo(map));
+    bldBtn.style.background = '#2e7d32';
+    toast(`اتظللت ${ways.length} عمارة 🏠`);
+  } catch (e) {
+    toast(e.message, false, 3500);
+  } finally {
+    bldBtn.innerHTML = '🏠 البيوت';
+  }
+};
+
+/* ---------- street pick ---------- */
+streetBtn.onclick = () => {
+  clearStreet();
+  streetMode = true;
+  clearDraft();
+  setMode(false);
+  feeBox.style.display = 'none';
+  streetBtn.style.background = '#2e7d32';
+  $('hint').textContent = 'دوس على الشارع اللي عايزه.';
+};
+function clearStreet() {
+  streetLayers.forEach(l => map.removeLayer(l));
+  streetLayers = [];
+  lastStreet = null;
+  $('streetBox').style.display = 'none';
+  streetBtn.style.background = '#5a4a6e';
+}
+$('streetHideBtn').onclick = clearStreet;
+$('streetZoneBtn').onclick = () => {
+  if (!lastStreet) return;
+  const pts = [];
+  lastStreet.buildings.forEach(w => w.forEach(p => pts.push(p)));
+  lastStreet.streets.forEach(w => w.forEach(p => pts.push(p)));
+  const hull = convexHull(pts);
+  if (hull.length < 3) { toast('مش قادر أعمل منطقة من النقط دي', false); return; }
+  clearStreet();
+  draft = hull;
+  redrawDraft();
+  doneBtn.style.display = 'none';
+  feeBox.style.display = 'block';
+  feeInput.value = '';
+  feeInput.focus();
+  toast('رسمت المنطقة حوالين الشارع — راجعها واكتب السعر');
+};
+/* Andrew monotone chain hull */
+function convexHull(pts) {
+  const p = [...new Set(pts.map(q => q.join(',')))].map(s => s.split(',').map(Number));
+  if (p.length < 3) return p;
+  p.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lower = [], upper = [];
+  for (const q of p) {
+    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], q) <= 0) lower.pop();
+    lower.push(q);
+  }
+  for (let i = p.length - 1; i >= 0; i--) {
+    const q = p[i];
+    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], q) <= 0) upper.pop();
+    upper.push(q);
+  }
+  lower.pop(); upper.pop();
+  return lower.concat(upper);
+}
+
+/* ---------- map clicks ---------- */
+map.on('click', async e => {
+  if (streetMode) {
+    streetMode = false;
+    streetBtn.style.background = '#5a4a6e';
+    $('hint').textContent = HINT_IDLE;
+    clearStreet();
+    toast('⏳ بدوّر على الشارع وبيوته...');
+    try {
+      const q = `[out:json][timeout:25];
+        way(around:35,${e.latlng.lat},${e.latlng.lng})[highway][!"area"]->.st;
+        .st out geom;
+        way["building"](around.st:45);
+        out geom 800;`;
+      const res = await overpass(q);
+      const streets = [], buildings = [];
+      (res.elements || []).forEach(el => {
+        if (!el.geometry || el.geometry.length < 2) return;
+        if (el.tags && el.tags.building) buildings.push(wayLatLngs(el));
+        else if (el.tags && el.tags.highway) streets.push(wayLatLngs(el));
+      });
+      if (!streets.length) { toast('ملقيتش شارع قريب من النقطة دي', false); return; }
+      streetLayers = streetLayers.concat(streets.map(w =>
+        L.polyline(w, { color: '#c8871e', weight: 6, opacity: 0.8, interactive: false }).addTo(map)));
+      streetLayers = streetLayers.concat(buildings.map(w =>
+        L.polygon(w, { color: '#8a7a5c', weight: 0.6, fillColor: '#c8871e', fillOpacity: 0.4, interactive: false }).addTo(map)));
+      lastStreet = { streets, buildings };
+      const name = (res.elements.find(el => el.tags && el.tags.highway && el.tags.name) || {}).tags?.name;
+      $('streetInfo').textContent = (name ? `الشارع: ${name} — ` : '') + `${buildings.length} عمارة متسجلة على الشارع. اعملها منطقة بضغطة أو ارسم يدوي.`;
+      $('streetBox').style.display = 'block';
+      if (!buildings.length) toast('الشارع اتحدد، بس مفيش بيوت مسجلة عليه', false, 3000);
+    } catch (err) {
+      toast(err.message, false, 3500);
+    }
+    return;
+  }
   if (settingShop) {
     settingShop = false;
     shopBtn.style.background = '#4a3d33';

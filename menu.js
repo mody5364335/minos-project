@@ -141,7 +141,9 @@ window.MINO_MENU = [
         "id": "cold-4",
         "nameAr": "آيس لاتيه",
         "nameEn": "Iced Latte",
-        "price": 90
+        "price": 90,
+        "img": "assets/iced-coffee.jpg",
+        "imgAlt": "Iced Latte"
       },
       {
         "id": "cold-5",

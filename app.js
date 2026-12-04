@@ -114,6 +114,8 @@ const nm = (i) => lang === "ar" ? i.nameAr : i.nameEn;
 const ALL = [];
 window.MINO_MENU.forEach(g => g.items.forEach(i => ALL.push(Object.assign({ group: g.id }, i))));
 const byId = (id) => ALL.find(i => i.id === id);
+/* monogram shown in the photo slot when an item has no photo yet */
+const mono = (i) => ((i.nameEn || i.nameAr || "").trim().charAt(0) || "·").toUpperCase();
 
 /* QR table link (?table=N): dine-in only, table number goes into the order */
 let TABLE = "";
@@ -188,7 +190,7 @@ function renderMenu(){
     items.forEach(item => {
       const li = document.createElement("li");
       li.className = "mcard";
-      const media = item.img ? `<img src="${esc(item.img)}" alt="${esc(item.imgAlt || "")}" loading="lazy">` : `<div class="ph"></div>`;
+      const media = item.img ? `<img src="${esc(item.img)}" alt="${esc(item.imgAlt || "")}" loading="lazy">` : `<div class="ph ph-mono" aria-hidden="true">${esc(mono(item))}</div>`;
       const price = item.price != null ? `<strong class="price">${fmt(item.price)}</strong>` : `<span class="price-note">${t("ph")}</span>`;
       li.innerHTML = `<button type="button" class="mcard-photo" data-d="${esc(item.id)}" aria-label="${esc(t("details"))}: ${esc(nm(item))}">${media}</button>
         <div class="mcard-body"><h4>${esc(nm(item))}</h4>${descOf(item) ? `<p class="mdesc">${esc(descOf(item))}</p>` : ""}
